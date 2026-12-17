@@ -57,7 +57,10 @@ public class AdminBotServlet extends AdminServlet {
         request.setAttribute("songs", known);
         String songId = request.getParameter("song");
         known.stream().filter(song -> String.valueOf(song.id()).equals(songId)).findFirst()
-                .ifPresent(song -> request.setAttribute("previews", preview(song, known)));
+                .ifPresent(song -> {
+                    request.setAttribute("previewSong", song);
+                    request.setAttribute("previews", preview(song, known));
+                });
         return "bots";
     }
 

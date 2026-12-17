@@ -60,7 +60,7 @@ public class AdminSongServlet extends AdminServlet {
 
     private String search(HttpServletRequest request) throws SQLException {
         String query = request.getParameter("q") == null ? "" : request.getParameter("q").strip();
-        String country = request.getParameter("country");
+        String country = request.getParameter("country") == null ? "" : request.getParameter("country");
         List<Found> found = new ArrayList<>();
         if (!query.isEmpty()) {
             try {

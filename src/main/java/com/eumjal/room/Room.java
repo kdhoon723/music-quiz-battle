@@ -756,7 +756,7 @@ public final class Room {
     }
 
     private void react(Seat seat, String text) {
-        if (!REACTIONS.contains(text)) {
+        if (text == null || !REACTIONS.contains(text)) {
             throw new ApiException(400, null, "없는 반응이에요");
         }
         if (!seat.allowChat(timer.now())) {

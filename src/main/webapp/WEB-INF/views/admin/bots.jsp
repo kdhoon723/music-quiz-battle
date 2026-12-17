@@ -51,7 +51,7 @@
             <h2 class="after">틀린 답 미리 보기</h2>
             <form class="bar" method="get">
                 <input type="hidden" name="id" value="${bot.id()}"><input type="hidden" name="trigger" value="${trigger}">
-                <select class="grow" name="song" aria-label="곡"><c:forEach var="song" items="${songs}"><option value="${song.id()}" ${param.song == song.id() ? 'selected' : ''}><c:out value="${song.displayTitle()} · ${song.displayArtist()}" /></option></c:forEach></select>
+                <select class="grow" name="song" aria-label="곡"><c:forEach var="song" items="${songs}"><option value="${song.id()}" ${song == previewSong ? 'selected' : ''}><c:out value="${song.displayTitle()} · ${song.displayArtist()}" /></option></c:forEach></select>
                 <button class="btn small" type="submit">뽑기</button>
             </form>
             <c:if test="${not empty previews}"><div class="alias"><c:forEach var="item" items="${previews}"><span><c:out value="${item.title()}" /> <small>${item.reason()}</small></span></c:forEach></div>
