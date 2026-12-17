@@ -24,6 +24,10 @@ public class AuthService {
         return new User(id, form.loginId(), form.nickname(), form.characterCode(), User.Role.USER, START_SKILL);
     }
 
+    public boolean isAvailable(String loginId) throws SQLException {
+        return loginId != null && users.findByLoginId(loginId).isEmpty();
+    }
+
     public User login(String loginId, String password) throws SQLException {
         if (loginId == null || password == null) {
             throw wrongLogin();

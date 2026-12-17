@@ -2,12 +2,14 @@
 package com.eumjal.controller;
 
 import java.io.IOException;
+import java.net.InetAddress;
 import java.nio.charset.StandardCharsets;
 import java.sql.SQLException;
 
 import com.eumjal.model.User;
 import com.eumjal.util.ApiException;
 import com.eumjal.util.Json;
+import com.eumjal.util.RateLimiter;
 import com.google.gson.JsonParseException;
 
 import jakarta.servlet.ServletException;
@@ -73,6 +75,15 @@ public abstract class ApiServlet extends HttpServlet {
             throw new ApiException(401, null, "로그인해 주세요");
         }
         return user;
+    }
+
+    /** 한 주소에서 너무 자주 하면 막는다. 내 컴퓨터에서 개발하고 확인할 때는 세지 않는다. */
+    protected static void checkLimit(HttpServletRequest request, RateLimiter limiter, String message)
+            throws IOException {
+        String address = request.getRemoteAddr();
+        if (!InetAddress.getByName(address).isLoopbackAddress() && !limiter.allow(address, System.currentTimeMillis())) {
+            throw new ApiException(429, null, message);
+        }
     }
 
     /** 서블릿 주소 뒤에 붙은 부분을 나눈다. 없으면 빈 배열이다. */

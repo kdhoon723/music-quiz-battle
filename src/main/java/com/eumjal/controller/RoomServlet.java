@@ -2,13 +2,11 @@
 package com.eumjal.controller;
 
 import java.io.IOException;
-import java.net.InetAddress;
 import java.sql.SQLException;
 import java.util.List;
 
 import com.eumjal.model.BotProfile;
 import com.eumjal.service.RoomService;
-import com.eumjal.util.ApiException;
 import com.eumjal.util.AppListener;
 import com.eumjal.util.RateLimiter;
 
@@ -57,11 +55,7 @@ public class RoomServlet extends ApiServlet {
         if (!"/api/rooms".equals(request.getServletPath()) || path(request).length != 0) {
             throw notFound();
         }
-        String address = request.getRemoteAddr();
-        // 내 컴퓨터에서 개발하고 확인할 때는 세지 않는다
-        if (!InetAddress.getByName(address).isLoopbackAddress() && !limiter.allow(address, System.currentTimeMillis())) {
-            throw new ApiException(429, null, "방을 너무 많이 만들었어요. 10분 뒤에 다시 해 주세요");
-        }
+        checkLimit(request, limiter, "방을 너무 많이 만들었어요. 10분 뒤에 다시 해 주세요");
         RoomService.RoomForm form = readBody(request, RoomService.RoomForm.class);
         try {
             send(response, 201, AppListener.rooms().create(form, currentUser(request)));
