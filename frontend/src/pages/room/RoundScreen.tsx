@@ -1,5 +1,5 @@
 //20241476-김도훈-(2026-12-17)
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { ListenStage } from "../../components/ListenStage";
 import { Avatar, formatScore, Icon } from "../../components/parts";
 import { REACTIONS, type Prepare } from "../../game/messages";
@@ -46,14 +46,10 @@ export function RoundScreen({ room }: { room: RoomControls }) {
 }
 
 function Feed({ view }: { view: RoomView }) {
-  const box = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    box.current?.scrollTo({ top: box.current.scrollHeight });
-  }, [view.feed, box]);
   return (
-    <div className="feed" ref={box} aria-live="polite">
+    <div className="feed" aria-live="polite">
       <div className="feed-in">
-        {view.feed.map((item) => <FeedRow key={item.id} item={item} view={view} />)}
+        {[...view.feed].reverse().map((item) => <div key={item.id} className="feed-row"><FeedRow item={item} view={view} /></div>)}
       </div>
     </div>
   );

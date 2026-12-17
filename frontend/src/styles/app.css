@@ -23,6 +23,10 @@ a{color:inherit;text-decoration:none}
 .btn.again{margin-top:12px}
 .row2 .btn{padding-inline:8px}
 
+/* 표지 세 장은 한 장 너비의 2.6배쯤 퍼진다. 좁은 휴대폰에서도 화면 안에 들어오게 줄인다 */
+.fan{--cover:150px}
+.fan img{width:min(var(--cover),37vw);height:min(var(--cover),37vw)}
+
 /* 첫 화면, 방 만들기 */
 .codein label{display:block;font-size:12px;font-weight:700;color:var(--mut)}
 .codein input{width:100%;border:0;background:none;outline:0;font-family:"Do Hyeon";font-size:24px;letter-spacing:.18em;line-height:1.1}
@@ -88,8 +92,10 @@ input::placeholder{color:#8a8478}
 .clock{right:-14px}
 .mystery .blur{image-rendering:auto;transform:scale(1.5)}
 .eq.still i{animation:none;transform:scaleY(.3)}
-.feed{display:block;overflow-y:auto;min-height:60px;scrollbar-width:none}
-.feed-in{min-height:100%;display:flex;flex-direction:column;justify-content:flex-end;gap:7px}
+/* 새 줄이 맨 아래에 붙는다. 자리가 모자라면 옛 줄은 옆 칸으로 넘어가 가려져서, 반쯤 잘린 줄이 보이지 않는다 */
+.feed{display:block;min-height:60px}
+.feed-in{height:100%;display:flex;flex-flow:column-reverse wrap;align-content:flex-start;gap:7px}
+.feed-row{width:100%;display:flex;flex-direction:column}
 .msg{animation:up .15s ease-out}
 .sys{animation:pop .25s ease-out}
 @keyframes pop{0%{transform:scale(.7)}70%{transform:scale(1.06)}}
@@ -114,12 +120,13 @@ input::placeholder{color:#8a8478}
   .mystery{width:150px;height:150px}.qm{font-size:84px}
   .steps{margin:12px 0 6px}
   .rv{width:170px;height:170px}.song{margin-top:14px}
-  .fan{height:170px;margin-top:12px}.fan img{width:126px;height:126px}
+  .fan{height:170px;margin-top:12px;--cover:126px}
 }
 
 /* 정답 공개, 결과 */
 .rv{animation:clear .4s ease-out}
 @keyframes clear{from{filter:blur(18px)}}
+.am{width:auto;flex:none;white-space:nowrap;min-height:44px;display:flex;align-items:center}
 .ans{animation:stamp .3s .25s ease-out backwards}
 @keyframes stamp{from{transform:rotate(10deg) scale(1.8);opacity:0}}
 .song{font-size:34px}
