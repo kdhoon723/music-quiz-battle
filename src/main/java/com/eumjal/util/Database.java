@@ -3,11 +3,13 @@ package com.eumjal.util;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.SQLException;
-import java.util.Properties;
+import java.time.Duration;
+import java.util.Map;
 
 import org.apache.tomcat.dbcp.dbcp2.BasicDataSource;
 
@@ -20,8 +22,8 @@ public final class Database {
     }
 
     public static void open() throws IOException {
-        Properties config = loadConfig();
-        String url = config.getProperty("url", "").trim();
+        Map<String, String> config = loadConfig();
+        String url = config.getOrDefault("DB_URL", "");
         if (url.isEmpty()) {
             return;
         }
@@ -30,10 +32,10 @@ public final class Database {
         // 풀은 Tomcat 쪽, 드라이버는 WEB-INF/lib 에 있어 클래스로더를 알려 줘야 찾는다
         source.setDriverClassLoader(Database.class.getClassLoader());
         source.setUrl(url);
-        source.setUsername(config.getProperty("user", ""));
-        source.setPassword(config.getProperty("password", ""));
+        source.setUsername(config.getOrDefault("DB_USER", ""));
+        source.setPassword(config.getOrDefault("DB_PASSWORD", ""));
         source.setMaxTotal(10);
-        source.setMaxWait(java.time.Duration.ofSeconds(5));
+        source.setMaxWait(Duration.ofSeconds(5));
         source.setValidationQuery("SELECT 1");
         source.setTestOnBorrow(true);
         pool = source;
@@ -54,21 +56,17 @@ public final class Database {
     public static Connection getConnection() throws SQLException {
         BasicDataSource source = pool;
         if (source == null) {
-            throw new SQLException("DB 접속 정보(db.properties)가 없습니다");
+            throw new SQLException("DB 접속 정보(eumjal.env)가 없습니다");
         }
         return source.getConnection();
     }
 
-    private static Properties loadConfig() throws IOException {
-        Properties config = new Properties();
-        String path = System.getenv("EUMJAL_DB_CONFIG");
+    private static Map<String, String> loadConfig() throws IOException {
+        String path = System.getenv("EUMJAL_ENV");
         try (InputStream in = path != null && !path.isBlank()
                 ? Files.newInputStream(Path.of(path))
-                : Database.class.getResourceAsStream("/db.properties")) {
-            if (in != null) {
-                config.load(in);
-            }
+                : Database.class.getResourceAsStream("/eumjal.env")) {
+            return in == null ? Map.of() : EnvFile.parse(new String(in.readAllBytes(), StandardCharsets.UTF_8));
         }
-        return config;
     }
 }

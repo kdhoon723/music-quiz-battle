@@ -337,12 +337,12 @@ def result_card():
  <h2>오늘의 음잘알은<br>민지</h2><p style="font-size:14px;font-weight:700">그 시절 노래방 띵곡 · 30곡</p>
  <div class="in">{rows}</div>
  <div class="best">{cover("bam")}<span>오늘의 명장면<br><b style="font-size:16px">민지, 밤편지를 0.8초 만에</b></span></div>
- <p class="url">eumjal.kdhoon.me</p></div>"""
+ <p class="url">music-quiz-battle.kdhoon.me</p></div>"""
 
 
 def kakao():
     return f"""<div class="kt"><div class="og"><div class="ogi">{mosaic(NORAE)}<b>1초 듣고<br>맞혀 봐</b><span class="stack" style="position:absolute;right:10px;bottom:8px">{av("tambourine","t r")}{av("headphones","t r")}{av("cassette","t r")}</span></div>
- <div class="ogt"><b>민지가 같이 하재요</b>그 시절 노래방 띵곡 · 30곡<br>지금 4명이 기다리는 중<br><span>eumjal.kdhoon.me</span></div></div></div>"""
+ <div class="ogt"><b>민지가 같이 하재요</b>그 시절 노래방 띵곡 · 30곡<br>지금 4명이 기다리는 중<br><span>music-quiz-battle.kdhoon.me</span></div></div></div>"""
 
 
 def user_page():

@@ -18,7 +18,7 @@ eumjal/
 │   ├─ game/                         점수, 채점, 방 코드. 서버 없이 테스트된다
 │   ├─ ws/                           방 실시간 연결
 │   └─ util/                         DB 연결 풀, 공통 오류
-├─ src/main/resources/               db.properties (저장소에는 빈 예시만)
+├─ src/main/resources/               eumjal.env (저장소에는 빈 예시만)
 ├─ src/main/webapp/
 │   ├─ WEB-INF/views/admin/*.jsp     관리자 화면                  ← 디자인 확정 뒤
 │   ├─ WEB-INF/views/app.jsp         React 시작 페이지와 og 태그  ← 디자인 확정 뒤
@@ -38,7 +38,7 @@ eumjal/
 ## 이클립스에서 실행
 
 1. File → Import → Maven → Existing Maven Projects에서 이 폴더를 고른다.
-2. `src/main/resources/db.properties.example`을 `db.properties`로 복사하고 MySQL 접속 정보를 적는다.
+2. `src/main/resources/eumjal.env.example`을 `eumjal.env`로 복사하고 MySQL 접속 정보를 적는다. 다른 곳에 둔 파일을 쓰려면 환경 변수 `EUMJAL_ENV`에 경로를 적는다.
 3. MySQL에서 `db/schema.sql`, `db/seed.sql`을 차례로 실행한다.
 4. 프로젝트를 우클릭해 Run As → Run on Server에서 Tomcat 11을 고른다.
 5. `http://localhost:8080/eumjal/`을 연다(포트는 이클립스의 Tomcat 설정을 따른다).

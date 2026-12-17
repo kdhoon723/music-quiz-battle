@@ -22,7 +22,7 @@ public class AppListener implements ServletContextListener {
             throw new IllegalStateException("DB 접속 정보 파일을 읽지 못했습니다", e);
         }
         if (!Database.isConfigured()) {
-            event.getServletContext().log("db.properties 가 없어 DB 없이 켭니다");
+            event.getServletContext().log("eumjal.env 가 없어 DB 없이 켭니다");
         }
     }
 
