@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # 20241476-김도훈-(2026-12-17)
 # 제출할 파일을 submit/ 에 만든다: 이클립스 프로젝트 압축, React 소스 압축, SQL 덤프, 실행 방법.
-# SQL 은 빈 MySQL 에 db/*.sql 을 넣고 뽑는다. 서비스에서 쓰는 DB 는 건드리지 않고, 회원 정보도 들어가지 않는다.
+# SQL 은 빈 MySQL 에 db/*.sql 을 넣고 뽑는다. 서비스에서 쓰는 DB 는 건드리지 않고, 실제 회원 정보도 들어가지 않는다. 체험 계정(db/seed-demo.sql)만 더한다.
 # 사용법: scripts/make-submit.sh
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -20,13 +20,13 @@ docker run -d --name "$DB" --network none --tmpfs /var/lib/mysql -e MYSQL_ALLOW_
 sql() { docker exec -i "$DB" mysql -uroot --default-character-set=utf8mb4 "$@"; }
 # 처음에는 준비용 서버가 켜졌다 꺼지므로, 진짜 서버(3306)가 답할 때까지 기다린다
 for _ in $(seq 90); do docker exec "$DB" mysqladmin -uroot -h127.0.0.1 ping >/dev/null 2>&1 && break; sleep 1; done
-cat db/schema.sql db/seed.sql db/seed-sets.sql | sql
+cat db/schema.sql db/seed.sql db/seed-sets.sql db/seed-demo.sql | sql
 tables="$(sql -N -e "SELECT GROUP_CONCAT(table_name ORDER BY table_name) FROM information_schema.tables WHERE table_schema = 'eumjal'")"
 sums() { sql -N eumjal -e "CHECKSUM TABLE $tables"; }
 before="$(sums)"
 {
   echo "-- 20241476-김도훈-(2026-12-17)"
-  echo "-- 음잘알 DB 덤프(MySQL 8.0.19 이상). DB 만들기, 테이블 18개, 기본 세트 4개와 봇이 들어 있다."
+  echo "-- 음잘알 DB 덤프(MySQL 8.0.19 이상). DB 만들기, 테이블 18개, 기본 세트 4개, 봇, 체험 계정(demo, demoadmin)이 들어 있다."
   echo "-- 다시 실행하면 eumjal DB 의 테이블을 지우고 처음 상태로 만든다."
   docker exec "$DB" mysqldump -uroot --databases eumjal --default-character-set=utf8mb4 --set-gtid-purged=OFF --no-tablespaces --skip-dump-date
 } > "$OUT/eumjal_dump.sql"

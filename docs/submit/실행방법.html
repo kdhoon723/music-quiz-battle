@@ -33,7 +33,7 @@ td:first-child{width:36%}
 <h2>1. DB 만들기</h2>
 <ol>
 <li>MySQL Workbench에서 Server → Data Import → <b>Import from Self-Contained File</b>로 <code>eumjal_dump.sql</code>을 고른다.</li>
-<li>Start Import를 누른다. DB <code>eumjal</code>과 테이블 18개, 기본 세트 4개(64곡), 봇 4명이 생긴다.</li>
+<li>Start Import를 누른다. DB <code>eumjal</code>과 테이블 18개, 기본 세트 4개(64곡), 봇 4명, 체험 계정 2개가 생긴다.</li>
 </ol>
 
 <h2>2. 프로젝트 열기</h2>
@@ -51,12 +51,13 @@ td:first-child{width:36%}
 <li>봇이랑 한 판이나 혼자 연습을 누르면 로그인 없이 바로 해 볼 수 있다. 소리를 켜 둔다.</li>
 </ol>
 
-<h2>4. 관리자 화면(JSP) 보기</h2>
-<ol>
-<li>사이트에서 회원가입한다. 아이디를 <code>admin1</code>로 만들었다면 Workbench에서 아래를 실행한다.<br>
-<code>UPDATE eumjal.users SET role = 'ADMIN' WHERE login_id = 'admin1';</code></li>
-<li><code>http://localhost:8080/eumjal/admin</code>에서 그 계정으로 로그인한다.</li>
-</ol>
+<h2>4. 체험 계정</h2>
+<table>
+<tr><th>계정</th><th>아이디</th><th>비밀번호</th><th>들어가는 곳</th></tr>
+<tr><td>관리자(JSP 화면)</td><td><code>demoadmin</code></td><td><code>admin1234</code></td><td><code>http://localhost:8080/eumjal/admin</code></td></tr>
+<tr><td>회원(지난 판과 세트가 있음)</td><td><code>demo</code></td><td><code>demo1234</code></td><td><code>http://localhost:8080/eumjal/login</code></td></tr>
+</table>
+<p>덤프에만 있는 계정이라 배포한 사이트에서는 로그인되지 않는다.</p>
 
 <h2>잘 안 될 때</h2>
 <table>

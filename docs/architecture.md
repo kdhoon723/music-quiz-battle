@@ -7,7 +7,7 @@
 eumjal/
 ├─ .project .classpath .settings/    이클립스 설정 (Dynamic Web 6.0, Java 17, Maven)
 ├─ pom.xml                           Java 라이브러리
-├─ db/                               schema.sql, seed.sql, seed-sets.sql(기본 세트), build_erd.py
+├─ db/                               schema.sql, seed.sql, seed-sets.sql(기본 세트), seed-demo.sql(제출용 덤프에만 넣는 체험 계정), build_erd.py
 ├─ docs/                             디자인 문서, ERD, 화면 캡처
 ├─ scripts/                          run-local.sh(Tomcat 11 로 띄우기), check-*.mjs(실제 서버 확인), make-submit.sh(제출 파일), default-sets.mjs(기본 세트 만들기), deploy/(운영 서버 설치)
 ├─ src/main/java/com/eumjal/
@@ -65,7 +65,7 @@ eumjal/
 
 ## 제출 파일
 
-`scripts/make-submit.sh`가 `submit/`에 이클립스 프로젝트 압축, React 소스 압축, SQL 덤프, 실행 방법을 만든다. Docker가 필요하다. 덤프는 잠깐 띄운 빈 MySQL에 `db/*.sql`을 넣고 뽑아서 서비스의 회원 정보가 섞이지 않는다. 보고서에 쓸 [테스트 표](report/테스트.md)와 [화면 캡처](report/화면.md)는 `docs/report/`에 있다.
+`scripts/make-submit.sh`가 `submit/`에 이클립스 프로젝트 압축, React 소스 압축, SQL 덤프, 실행 방법을 만든다. Docker가 필요하다. 덤프는 잠깐 띄운 빈 MySQL에 `db/*.sql`을 넣고 뽑아서 서비스의 회원 정보가 섞이지 않는다. 체험 계정(`db/seed-demo.sql`)은 이 덤프에만 들어간다. 보고서에 쓸 [테스트 표](report/테스트.md)와 [화면 캡처](report/화면.md)는 `docs/report/`에 있다.
 
 ## 배포
 
