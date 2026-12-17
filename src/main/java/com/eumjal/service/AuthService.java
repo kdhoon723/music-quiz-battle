@@ -2,6 +2,7 @@
 package com.eumjal.service;
 
 import java.sql.SQLException;
+import java.util.Optional;
 
 import org.mindrot.jbcrypt.BCrypt;
 
@@ -41,6 +42,27 @@ public class AuthService {
         }
         users.touchLastLogin(found.user().id());
         return found.user();
+    }
+
+    /** 지금 DB 에 있는 내 정보. 정지됐거나 없어졌으면 빈 값이다. */
+    public Optional<User> reload(User user) throws SQLException {
+        return users.findByLoginId(user.loginId()).filter(found -> !found.suspended())
+                .map(UserDAO.Credential::user);
+    }
+
+    public User changeProfile(User user, String nickname, String characterCode) throws SQLException {
+        String name = SignupForm.checkProfile(nickname, characterCode);
+        users.updateProfile(user.id(), name, characterCode);
+        return new User(user.id(), user.loginId(), name, characterCode, user.role(), user.skillScore());
+    }
+
+    public void changePassword(User user, String current, String next) throws SQLException {
+        SignupForm.checkPassword(next);
+        UserDAO.Credential found = users.findByLoginId(user.loginId()).orElseThrow(AuthService::wrongLogin);
+        if (current == null || !BCrypt.checkpw(current, found.passwordHash())) {
+            throw new ApiException(400, "current", "지금 비밀번호가 달라요");
+        }
+        users.updatePassword(user.id(), BCrypt.hashpw(next, BCrypt.gensalt()));
     }
 
     private static ApiException wrongLogin() {

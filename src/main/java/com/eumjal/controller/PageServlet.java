@@ -20,7 +20,7 @@ import jakarta.servlet.http.HttpServletResponse;
  * React 시작 페이지를 내준다. 카톡은 JavaScript 를 실행하지 않으므로
  * 방 링크의 미리보기(og 태그)는 JSP 가 채워야 한다.
  */
-@WebServlet({ "", "/r/*", "/rooms/new", "/sets/*", "/login", "/signup" })
+@WebServlet({ "", "/r/*", "/rooms/new", "/sets/*", "/solo/*", "/login", "/signup", "/me" })
 public class PageServlet extends HttpServlet {
 
     private static final long serialVersionUID = 1L;

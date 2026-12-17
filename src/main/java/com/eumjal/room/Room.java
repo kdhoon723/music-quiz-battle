@@ -20,6 +20,7 @@ import com.eumjal.game.Decoy;
 import com.eumjal.game.DecoyPicker;
 import com.eumjal.game.HangulKeys;
 import com.eumjal.game.Question;
+import com.eumjal.game.Skill;
 import com.eumjal.game.Stage;
 import com.eumjal.model.BotProfile;
 import com.eumjal.model.BotProfile.Trigger;
@@ -58,6 +59,8 @@ public final class Room {
     private static final long LOBBY_HOST_AWAY_MS = 60_000;
     private static final long LOBBY_SEAT_MS = 3 * 60_000;
     private static final long EMPTY_ROOM_MS = 10 * 60_000;
+    /** 판 중에 사람이 모두 끊기면 봇끼리 끝까지 하지 않고 이만큼만 기다린다. 이렇게 닫힌 판은 기록하지 않는다. */
+    private static final long EMPTY_GAME_MS = 60_000;
     private static final long IDLE_ROOM_MS = 30 * 60_000;
     /** 와이파이가 잠깐 끊긴 사람을 이만큼은 기다린다. 그동안은 남은 사람이 다 맞혀도 곡을 끝내지 않는다. */
     static final int RECONNECT_WAIT_MS = 5_000;
@@ -282,7 +285,7 @@ public final class Room {
         if (seats.stream().anyMatch(seat -> !seat.isBot() && seat.connection != null)) {
             lastHumanAt = now;
         }
-        if (now - lastHumanAt > EMPTY_ROOM_MS || !inGame() && now - lastActivityAt > IDLE_ROOM_MS) {
+        if (now - lastHumanAt > (inGame() ? EMPTY_GAME_MS : EMPTY_ROOM_MS) || !inGame() && now - lastActivityAt > IDLE_ROOM_MS) {
             close("오래 쓰지 않아 방을 닫았어요");
             return;
         }
@@ -622,7 +625,7 @@ public final class Room {
         rounds.add(new GameRecord.Round(question.songId(), question.startMs(), activeHumans().size()));
         for (Seat seat : playing) {
             if (seat.userId != null && choices.isEmpty() && (seat.hasSolved() || seat.connection != null)) {
-                seat.skillDelta += seat.hasSolved() ? skillGain(question.difficulty()) : -3;
+                seat.skillDelta += Skill.change(question.difficulty(), seat.hasSolved());
             }
         }
         currentMessage = new ServerMessage.Reveal(round + 1, questions.size(), question.title(),
@@ -644,14 +647,6 @@ public final class Room {
                 finish();
             }
         });
-    }
-
-    private static int skillGain(Song.Difficulty difficulty) {
-        return switch (difficulty) {
-            case EASY -> 5;
-            case NORMAL -> 10;
-            case HARD -> 20;
-        };
     }
 
     private void finish() {

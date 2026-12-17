@@ -5,8 +5,8 @@ import java.util.List;
 
 import com.eumjal.game.Stage;
 
-/** 끝난 판 하나. 끝난 뒤 한 번에 저장한다. player 와 round 는 목록에서의 순서(0부터)다. */
-public record GameRecord(String shareCode, long roomId, long setId, Long rematchOf, RoomSettings settings,
+/** 끝난 판 하나. 끝난 뒤 한 번에 저장한다. 혼자 연습이면 roomId 가 null 이다. player 와 round 는 목록에서의 순서(0부터)다. */
+public record GameRecord(String shareCode, Long roomId, long setId, Long rematchOf, RoomSettings settings,
         long startedAt, long endedAt, List<Player> players, List<Round> rounds, List<Answer> answers,
         List<Chat> chats) {
 

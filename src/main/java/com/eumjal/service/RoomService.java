@@ -166,7 +166,7 @@ public final class RoomService implements RoomServices {
             }
         }
         if (questions.size() < SetDAO.MIN_SONGS) {
-            throw new ApiException(409, "setCode", "곡이 " + SetDAO.MIN_SONGS + "개는 있어야 방을 열 수 있어요");
+            throw new ApiException(409, "setCode", "곡이 " + SetDAO.MIN_SONGS + "개는 있어야 할 수 있어요");
         }
         covers.prepare(questions.stream().map(Question::artworkUrl).toList());
         List<Decoy> decoys = new ArrayList<>(questions.stream().map(question -> new Decoy(question.songId(),

@@ -38,7 +38,7 @@ public class AuthServlet extends ApiServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws IOException {
         switch (request.getPathInfo() == null ? "" : request.getPathInfo()) {
-            case "/me" -> send(response, 200, new Me(currentUser(request)));
+            case "/me" -> send(response, 200, new Me(refresh(request)));
             case "/available" -> {
                 try {
                     send(response, 200, new Available(auth.isAvailable(request.getParameter("loginId"))));
@@ -79,6 +79,26 @@ public class AuthServlet extends ApiServlet {
             }
         } catch (SQLException e) {
             throw databaseError(e);
+        }
+    }
+
+    /** 판을 하며 오른 실력 점수가 보이게 DB 에서 다시 읽는다. 그 사이 정지된 계정은 로그아웃시킨다. */
+    private User refresh(HttpServletRequest request) {
+        User user = currentUser(request);
+        if (user == null) {
+            return null;
+        }
+        try {
+            User fresh = auth.reload(user).orElse(null);
+            if (fresh == null) {
+                request.getSession().invalidate();
+            } else {
+                request.getSession().setAttribute(LOGIN_USER, fresh);
+            }
+            return fresh;
+        } catch (SQLException e) {
+            log("내 정보를 다시 읽지 못함", e);
+            return user;
         }
     }
 

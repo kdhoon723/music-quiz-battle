@@ -92,6 +92,12 @@ public abstract class ApiServlet extends HttpServlet {
         return info == null || "/".equals(info) ? new String[0] : info.substring(1).split("/", -1);
     }
 
+    /** 목록의 쪽 번호. 없거나 이상하면 첫 쪽이다. */
+    protected static int page(HttpServletRequest request) {
+        String page = request.getParameter("page");
+        return page != null && page.matches("\\d{1,4}") ? Integer.parseInt(page) : 0;
+    }
+
     protected static ApiException notFound() {
         return new ApiException(404, null, "없는 주소예요");
     }

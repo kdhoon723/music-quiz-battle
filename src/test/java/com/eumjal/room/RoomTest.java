@@ -316,6 +316,27 @@ class RoomTest {
     }
 
     @Test
+    void 판_중에_사람이_모두_끊기면_1분_뒤_기록_없이_끝난다() {
+        Client host = open(text());
+        room.addFirstBots(List.of(Fixtures.bot(1, 90, 90, 90, 10, 0)));
+        host.send("START", null);
+        beginRound(host);
+        room.disconnect(host.seatId, host);
+        for (int i = 0; i < 11; i++) {
+            timer.advance(5_000);
+            room.sweep();
+        }
+        assertFalse(closed, "1분 안에는 돌아올 수 있다");
+        for (int i = 0; i < 3; i++) {
+            timer.advance(5_000);
+            room.sweep();
+        }
+        assertTrue(closed);
+        timer.advance(10 * 60_000);
+        assertTrue(saved.isEmpty());
+    }
+
+    @Test
     void 아무도_돌아오지_않는_방은_닫힌다() {
         Client host = open(text());
         room.disconnect(host.seatId, host);

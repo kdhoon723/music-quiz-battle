@@ -4,14 +4,20 @@ package com.eumjal.service;
 import java.io.IOException;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
 
+import com.eumjal.dao.LikeDAO;
+import com.eumjal.dao.RankingDAO;
+import com.eumjal.dao.ReportDAO;
 import com.eumjal.dao.SetDAO;
 import com.eumjal.dao.SongDAO;
 import com.eumjal.game.TitleAliases;
+import com.eumjal.model.Ranking;
+import com.eumjal.model.ReportReason;
 import com.eumjal.model.SetCard;
 import com.eumjal.model.SetDetail;
 import com.eumjal.model.SetDraft;
@@ -19,12 +25,21 @@ import com.eumjal.model.Song;
 import com.eumjal.model.User;
 import com.eumjal.music.ItunesClient;
 import com.eumjal.music.ItunesSong;
+import com.eumjal.solo.SoloGame;
 import com.eumjal.util.ApiException;
 
 /** 곡 찾기와 세트 만들기 규칙. */
 public class SetService {
 
     private static final int PAGE_SIZE = 20;
+    private static final int MAX_TITLE = 40;
+    private static final int MAX_DETAIL = 200;
+
+    public record Likes(boolean liked, int likeCount) {
+    }
+
+    public record ReportForm(String reason, String detail) {
+    }
 
     /** 검색 결과 한 줄. 이미 가진 곡은 한글 제목으로 보인다. */
     public record FoundSong(long trackId, String title, String artist, Integer releaseYear, String artworkUrl,
@@ -33,6 +48,9 @@ public class SetService {
 
     private final SetDAO sets = new SetDAO();
     private final SongDAO songs = new SongDAO();
+    private final LikeDAO likes = new LikeDAO();
+    private final ReportDAO reports = new ReportDAO();
+    private final RankingDAO rankings = new RankingDAO();
     private final ItunesClient itunes = new ItunesClient();
 
     public List<FoundSong> searchSongs(String query) throws SQLException, IOException {
@@ -77,9 +95,10 @@ public class SetService {
             case "popular" -> SetDAO.Tab.POPULAR;
             case "recent" -> SetDAO.Tab.RECENT;
             case "mine" -> SetDAO.Tab.MINE;
+            case "liked" -> SetDAO.Tab.LIKED;
             default -> throw new ApiException(400, "tab", "없는 탭이에요");
         };
-        if (tab == SetDAO.Tab.MINE && user == null) {
+        if ((tab == SetDAO.Tab.MINE || tab == SetDAO.Tab.LIKED) && user == null) {
             throw new ApiException(401, null, "로그인해 주세요");
         }
         return sets.list(tab, user == null ? null : user.id(), query == null ? "" : query.strip(), PAGE_SIZE,
@@ -90,6 +109,7 @@ public class SetService {
         SetDAO.SetRow row = find(code);
         SetCard card = sets.card(row.id());
         return new SetDetail(card, row.description(), row.tags(), user != null && user.id() == row.ownerId(),
+                user != null && likes.isLiked(row.id(), user.id()),
                 card.songCount() >= SetDAO.MIN_SONGS, sets.countDifficulty(row.id()));
     }
 
@@ -135,6 +155,39 @@ public class SetService {
 
     public void delete(String code, User user) throws SQLException {
         sets.delete(findMine(code, user).id());
+    }
+
+    public Ranking ranking(String code, User user) throws SQLException {
+        SetDAO.SetRow row = find(code);
+        int songCount = SoloGame.songCount(sets.card(row.id()).songCount());
+        return rankings.solo(row.id(), songCount, user == null ? null : user.id());
+    }
+
+    public Likes like(String code, boolean liked, User user) throws SQLException {
+        return new Likes(liked, likes.set(find(code).id(), user.id(), liked));
+    }
+
+    /** 남의 세트를 내 세트로 복사한다. 고치기 전에 남에게 보이지 않게 비공개로 시작한다. */
+    public SetDraft copy(String code, User user) throws SQLException {
+        SetDAO.SetRow row = find(code);
+        String suffix = " 복사";
+        String title = row.title().substring(0, Math.min(row.title().length(), MAX_TITLE - suffix.length())) + suffix;
+        return draft(sets.copy(row.id(), user.id(), title), user);
+    }
+
+    public void report(String code, ReportForm form, User user) throws SQLException {
+        SetDAO.SetRow row = find(code);
+        if (row.ownerId() == user.id()) {
+            throw new ApiException(400, null, "내 세트는 신고할 수 없어요");
+        }
+        ReportReason reason = Arrays.stream(ReportReason.values())
+                .filter(value -> value.name().equals(form.reason())).findFirst()
+                .orElseThrow(() -> new ApiException(400, "reason", "신고하는 이유를 골라 주세요"));
+        String detail = form.detail() == null ? "" : form.detail().strip();
+        if (detail.length() > MAX_DETAIL) {
+            throw new ApiException(400, "detail", "설명은 " + MAX_DETAIL + "자까지 쓸 수 있어요");
+        }
+        reports.save(row.id(), user.id(), reason, detail);
     }
 
     private SetDAO.SetRow find(String code) throws SQLException {

@@ -38,7 +38,8 @@ public class SetDAO {
     }
 
     public enum Tab {
-        POPULAR("q.play_count DESC, q.id DESC"), RECENT("q.id DESC"), MINE("q.updated_at DESC, q.id DESC");
+        POPULAR("q.play_count DESC, q.id DESC"), RECENT("q.id DESC"), MINE("q.updated_at DESC, q.id DESC"), LIKED(
+                "(SELECT l.created_at FROM quiz_set_like l WHERE l.set_id = q.id AND l.user_id = ?) DESC, q.id DESC");
 
         private final String order;
 
@@ -97,6 +98,40 @@ public class SetDAO {
         }
     }
 
+    /** 담긴 곡, 시작 지점, 정답, 태그까지 그대로 옮긴다. 쉬는 곡은 뺀다. */
+    public String copy(long setId, long ownerId, String title) throws SQLException {
+        String code = Codes.share();
+        inTransaction(connection -> {
+            long copyId;
+            try (PreparedStatement statement = connection.prepareStatement("INSERT INTO quiz_set (share_code, owner_id,"
+                    + " title, description, forked_from) SELECT ?, ?, ?, description, id FROM quiz_set WHERE id = ?",
+                    Statement.RETURN_GENERATED_KEYS)) {
+                statement.setString(1, code);
+                statement.setLong(2, ownerId);
+                statement.setString(3, title);
+                statement.setLong(4, setId);
+                statement.executeUpdate();
+                copyId = generatedKey(statement);
+            }
+            for (String sql : List.of("INSERT INTO quiz_set_tag (set_id, tag) SELECT ?, tag FROM quiz_set_tag WHERE set_id = ?",
+                    "INSERT INTO quiz_set_item (set_id, song_id, order_no, start_ms) SELECT ?, i.song_id, i.order_no,"
+                            + " i.start_ms FROM quiz_set_item i JOIN song s ON s.id = i.song_id"
+                            + " WHERE i.set_id = ? AND s.is_active",
+                    "INSERT INTO quiz_set_item_alias (item_id, normalized, alias, order_no)"
+                            + " SELECT mine.id, a.normalized, a.alias, a.order_no FROM quiz_set_item_alias a"
+                            + " JOIN quiz_set_item i ON i.id = a.item_id"
+                            + " JOIN quiz_set_item mine ON mine.song_id = i.song_id AND mine.set_id = ?"
+                            + " WHERE i.set_id = ?")) {
+                try (PreparedStatement statement = connection.prepareStatement(sql)) {
+                    statement.setLong(1, copyId);
+                    statement.setLong(2, setId);
+                    statement.executeUpdate();
+                }
+            }
+        });
+        return code;
+    }
+
     public Optional<SetRow> find(String code) throws SQLException {
         String sql = "SELECT id, share_code, owner_id, title, description, is_public FROM quiz_set"
                 + " WHERE share_code = ? AND status = 'ACTIVE'";
@@ -119,12 +154,16 @@ public class SetDAO {
         return cards("q.id = ?", "q.id", List.of(setId), 1, 0).get(0);
     }
 
-    public List<SetCard> list(Tab tab, Long ownerId, String query, int limit, int offset) throws SQLException {
+    /** userId 는 내 세트와 좋아요 탭에서만 쓴다. */
+    public List<SetCard> list(Tab tab, Long userId, String query, int limit, int offset) throws SQLException {
         StringBuilder where = new StringBuilder("q.status = 'ACTIVE'");
         List<Object> values = new ArrayList<>();
         if (tab == Tab.MINE) {
             where.append(" AND q.owner_id = ?");
-            values.add(ownerId);
+            values.add(userId);
+        } else if (tab == Tab.LIKED) {
+            where.append(" AND EXISTS (SELECT 1 FROM quiz_set_like l WHERE l.set_id = q.id AND l.user_id = ?)");
+            values.add(userId);
         } else {
             where.append(" AND q.is_public AND (SELECT COUNT(*) FROM quiz_set_item i JOIN song s ON s.id = i.song_id"
                     + " WHERE i.set_id = q.id AND s.is_active) >= " + MIN_SONGS);
@@ -135,6 +174,9 @@ public class SetDAO {
                     + " (SELECT 1 FROM quiz_set_tag t WHERE t.set_id = q.id AND t.tag LIKE ?))");
             values.add(like);
             values.add(like);
+        }
+        if (tab == Tab.LIKED) {
+            values.add(userId);
         }
         return cards(where.toString(), tab.order, values, limit, offset);
     }
@@ -268,7 +310,7 @@ public class SetDAO {
         return strings(connection, "SELECT tag FROM quiz_set_tag WHERE set_id = ? ORDER BY tag", setId);
     }
 
-    private static List<String> loadCovers(Connection connection, long setId) throws SQLException {
+    static List<String> loadCovers(Connection connection, long setId) throws SQLException {
         return strings(connection, "SELECT s.artwork_url FROM quiz_set_item i JOIN song s ON s.id = i.song_id"
                 + " WHERE i.set_id = ? ORDER BY i.order_no LIMIT 4", setId).stream()
                 .map(url -> ItunesSong.artworkSize(url, 300)).toList();

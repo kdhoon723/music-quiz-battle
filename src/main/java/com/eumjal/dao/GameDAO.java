@@ -26,24 +26,29 @@ public class GameDAO {
         try (Connection connection = Database.getConnection()) {
             connection.setAutoCommit(false);
             try {
+                // 외래 키가 있는 줄을 넣으면 MySQL 이 세트와 회원 줄을 읽기로 잠근다. 두 판이 그 상태에서 같은 줄을 고치려 하면
+                // 서로를 기다리다 실패하므로, 고칠 줄을 먼저 고쳐 잠그고 나서 기록을 넣는다
+                try (PreparedStatement statement = connection
+                        .prepareStatement("UPDATE quiz_set SET play_count = play_count + 1,"
+                                + " updated_at = updated_at WHERE id = ?")) {
+                    statement.setLong(1, record.setId());
+                    statement.executeUpdate();
+                }
+                updateSkill(connection, record);
                 long gameId = insertGame(connection, record);
                 List<Long> players = insertPlayers(connection, gameId, record);
                 List<Long> rounds = insertRounds(connection, gameId, record);
                 insertAnswers(connection, rounds, players, record);
                 insertChats(connection, gameId, players, record);
-                updateSkill(connection, record);
                 if (record.settings().answerMode() == AnswerMode.TEXT) {
                     updateStats(connection, record);
                 }
-                try (PreparedStatement statement = connection
-                        .prepareStatement("UPDATE quiz_set SET play_count = play_count + 1 WHERE id = ?")) {
-                    statement.setLong(1, record.setId());
-                    statement.executeUpdate();
-                }
-                try (PreparedStatement statement = connection.prepareStatement(
-                        "UPDATE room SET status = 'WAITING' WHERE id = ? AND status = 'PLAYING'")) {
-                    statement.setLong(1, record.roomId());
-                    statement.executeUpdate();
+                if (record.roomId() != null) {
+                    try (PreparedStatement statement = connection.prepareStatement(
+                            "UPDATE room SET status = 'WAITING' WHERE id = ? AND status = 'PLAYING'")) {
+                        statement.setLong(1, record.roomId());
+                        statement.executeUpdate();
+                    }
                 }
                 connection.commit();
                 return gameId;
@@ -58,7 +63,7 @@ public class GameDAO {
         String sql = "INSERT INTO game (room_id, set_id, rematch_of, song_count, stage_mode, answer_mode, share_code,"
                 + " started_at, ended_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
         try (PreparedStatement statement = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
-            statement.setLong(1, record.roomId());
+            statement.setObject(1, record.roomId());
             statement.setLong(2, record.setId());
             statement.setObject(3, record.rematchOf());
             statement.setInt(4, record.rounds().size());

@@ -58,6 +58,27 @@ public class UserDAO {
         }
     }
 
+    public void updateProfile(long userId, String nickname, String characterCode) throws SQLException {
+        try (Connection connection = Database.getConnection();
+                PreparedStatement statement = connection
+                        .prepareStatement("UPDATE users SET nickname = ?, character_code = ? WHERE id = ?")) {
+            statement.setString(1, nickname);
+            statement.setString(2, characterCode);
+            statement.setLong(3, userId);
+            statement.executeUpdate();
+        }
+    }
+
+    public void updatePassword(long userId, String passwordHash) throws SQLException {
+        try (Connection connection = Database.getConnection();
+                PreparedStatement statement = connection
+                        .prepareStatement("UPDATE users SET password_hash = ? WHERE id = ?")) {
+            statement.setString(1, passwordHash);
+            statement.setLong(2, userId);
+            statement.executeUpdate();
+        }
+    }
+
     public void touchLastLogin(long userId) throws SQLException {
         try (Connection connection = Database.getConnection();
                 PreparedStatement statement = connection

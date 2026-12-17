@@ -5,6 +5,7 @@ import java.io.IOException;
 import java.sql.SQLException;
 
 import com.eumjal.service.RoomService;
+import com.eumjal.solo.SoloService;
 import com.mysql.cj.jdbc.AbandonedConnectionCleanupThread;
 
 import jakarta.servlet.ServletContextEvent;
@@ -16,10 +17,15 @@ import jakarta.servlet.annotation.WebListener;
 public class AppListener implements ServletContextListener {
 
     private static volatile RoomService rooms;
+    private static volatile SoloService solo;
 
     /** 서블릿과 웹소켓이 같은 방 목록을 본다. 컨테이너가 객체를 만들기 때문에 여기서 꺼내 쓴다. */
     public static RoomService rooms() {
         return rooms;
+    }
+
+    public static SoloService solo() {
+        return solo;
     }
 
     @Override
@@ -34,6 +40,7 @@ public class AppListener implements ServletContextListener {
         }
         rooms = new RoomService();
         rooms.open();
+        solo = new SoloService(rooms);
     }
 
     @Override
