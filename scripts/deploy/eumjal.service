@@ -1,0 +1,25 @@
+# 20241476-김도훈-(2026-12-17)
+# 음잘알 운영 서버(systemd 사용자 서비스). scripts/deploy/install.sh 가 @이름@ 을 채워 설치한다.
+[Unit]
+Description=음잘알 (Tomcat 11, 172.17.0.1:8797)
+StartLimitIntervalSec=0
+
+[Service]
+Environment="CATALINA_HOME=@CATALINA_HOME@"
+Environment="CATALINA_BASE=@CATALINA_BASE@"
+Environment="JAVA_HOME=@JAVA_HOME@"
+Environment="EUMJAL_ENV=@EUMJAL_ENV@"
+# 폴더 이름이 한글이라 이 값이 없으면 자바가 경로를 못 찾는다
+Environment=LC_ALL=C.UTF-8
+# 재부팅 뒤 docker 보다 먼저 켜지면 172.17.0.1 이 아직 없다. 그때 멈춘 채 남지 않고 꺼져야 systemd 가 다시 켠다
+Environment="CATALINA_OPTS=-Xmx512m -Dorg.apache.catalina.startup.EXIT_ON_INIT_FAILURE=true"
+ExecStart="@CATALINA_HOME@/bin/catalina.sh" run
+SuccessExitStatus=143
+TimeoutStopSec=30
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+UMask=0077
+
+[Install]
+WantedBy=default.target

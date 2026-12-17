@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 20241476-김도훈-(2026-12-17) -->
+<!-- 운영용 Tomcat 설정. 터널만 들어올 수 있는 주소에서 앱 하나(ROOT)만 띄운다. SHUTDOWN_WORD 는 설치할 때 무작위로 바뀐다. -->
+<Server port="8798" address="127.0.0.1" shutdown="SHUTDOWN_WORD">
+  <Listener className="org.apache.catalina.core.JreMemoryLeakPreventionListener" />
+  <Listener className="org.apache.catalina.core.ThreadLocalLeakPreventionListener" />
+  <Service name="Catalina">
+    <!-- sendfile 로 보내는 큰 파일은 압축되지 않아서 끈다 -->
+    <Connector port="8797" address="172.17.0.1" protocol="HTTP/1.1" connectionTimeout="20000" compression="on" useSendfile="false" />
+    <Engine name="Catalina" defaultHost="localhost">
+      <Host name="localhost" appBase="webapps" unpackWARs="true" autoDeploy="false">
+        <!-- 오류 화면에 Tomcat 버전과 자바 오류 내용을 보여 주지 않는다 -->
+        <Valve className="org.apache.catalina.valves.ErrorReportValve" showReport="false" showServerInfo="false" />
+      </Host>
+    </Engine>
+  </Service>
+</Server>

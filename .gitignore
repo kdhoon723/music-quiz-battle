@@ -7,6 +7,8 @@ frontend/.vite/
 
 # 로컬 실행 폴더(Tomcat CATALINA_BASE, 로그)
 .run/
+# 운영 서버 폴더(scripts/deploy/install.sh 가 만든다)
+.prod/
 .playwright-mcp/
 __pycache__/
 

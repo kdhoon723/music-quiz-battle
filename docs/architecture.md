@@ -9,7 +9,7 @@ eumjal/
 ├─ pom.xml                           Java 라이브러리
 ├─ db/                               schema.sql, seed.sql, seed-sets.sql(기본 세트), build_erd.py
 ├─ docs/                             디자인 문서, ERD, 화면 캡처
-├─ scripts/                          run-local.sh(Tomcat 11 로 띄우기), check-*.mjs(실제 서버 확인), default-sets.mjs(기본 세트 만들기)
+├─ scripts/                          run-local.sh(Tomcat 11 로 띄우기), check-*.mjs(실제 서버 확인), default-sets.mjs(기본 세트 만들기), deploy/(운영 서버 설치)
 ├─ src/main/java/com/eumjal/
 │   ├─ controller/                   Servlet. 요청을 읽고 JSON 이나 JSP 로 답한다
 │   ├─ service/                      규칙 (가입, 세트 저장, 판 저장)
@@ -54,6 +54,20 @@ eumjal/
 5. `http://localhost:8080/eumjal/`을 연다(포트는 이클립스의 Tomcat 설정을 따른다).
 
 2번과 3번을 하지 않아도 서버는 켜진다. DB가 필요한 요청만 503으로 답한다.
+
+## 배포
+
+`music-quiz-battle.kdhoon.me`로 들어온 요청을 터널이 `172.17.0.1:8797`로 넘긴다. 이 주소는 서버 안에서만 열린다. 앱은 주소 맨 앞(`/`)에 놓여서 방 링크가 `/r/{코드}`로 짧다.
+
+```
+EUMJAL_ENV=<DB 접속 파일 경로> scripts/deploy/install.sh   설치하거나 새 버전으로 바꾸기
+systemctl --user status eumjal                              상태
+journalctl --user -u eumjal -f                              기록
+```
+
+- 설치 스크립트는 테스트를 먼저 돌린다. 실패하면 돌던 서버를 그대로 둔다.
+- 죽거나 재부팅하면 systemd가 다시 켠다. 방은 메모리에만 있어서 **새 버전으로 바꾸거나 다시 켜면 하던 판이 사라진다.**
+- 운영 폴더는 git이 무시하는 `.prod/`다. 개발 서버(18490)와 함께 켤 수 있지만 DB가 같다. 개발 서버에서 만든 계정과 판도 운영에 보이므로 확인 스크립트를 함부로 돌리지 않는다.
 
 ## 지금 있는 주소
 
