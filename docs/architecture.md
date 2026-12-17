@@ -7,9 +7,9 @@
 eumjal/
 ├─ .project .classpath .settings/    이클립스 설정 (Dynamic Web 6.0, Java 17, Maven)
 ├─ pom.xml                           Java 라이브러리
-├─ db/                               schema.sql, seed.sql, build_erd.py
+├─ db/                               schema.sql, seed.sql, seed-sets.sql(기본 세트), build_erd.py
 ├─ docs/                             디자인 문서, ERD, 화면 캡처
-├─ scripts/                          run-local.sh(Tomcat 11 로 띄우기), check-*.mjs(실제 서버 확인)
+├─ scripts/                          run-local.sh(Tomcat 11 로 띄우기), check-*.mjs(실제 서버 확인), default-sets.mjs(기본 세트 만들기)
 ├─ src/main/java/com/eumjal/
 │   ├─ controller/                   Servlet. 요청을 읽고 JSON 이나 JSP 로 답한다
 │   ├─ service/                      규칙 (가입, 세트 저장, 판 저장)
@@ -22,12 +22,12 @@ eumjal/
 │   └─ util/                         DB 연결 풀, 공통 오류
 ├─ src/main/resources/               eumjal.env (저장소에는 빈 예시만)
 ├─ src/main/webapp/
-│   ├─ WEB-INF/views/admin/*.jsp     관리자 화면                  ← 디자인 확정 뒤
-│   ├─ WEB-INF/views/app.jsp         React 시작 페이지와 og 태그  ← 디자인 확정 뒤
-│   └─ app/                          React 빌드 결과              ← 디자인 확정 뒤
+│   ├─ WEB-INF/views/admin/*.jsp     관리자 화면                  ← 아직 없음
+│   ├─ WEB-INF/views/app.jsp         React 시작 페이지와 og 태그
+│   └─ app/                          React 빌드 결과. 직접 고치지 않는다
 ├─ src/test/java/
-└─ frontend/                         React + TypeScript + Vite    ← 디자인 확정 뒤
-    └─ src/{pages,components,game,api,styles}/
+└─ frontend/                         React + TypeScript + Vite
+    └─ src/{pages,components,game,api,styles,assets}/
 ```
 
 ## 이렇게 나눈 이유
@@ -37,11 +37,19 @@ eumjal/
 - **방 링크 `/r/{코드}`는 JSP가 받는다.** 카톡은 JavaScript를 실행하지 않으므로, JSP가 og 태그를 넣은 React 시작 페이지를 바로 내준다. 주소가 바뀌지 않아 새로고침해도 된다.
 - **이클립스 설정에 Tomcat 이름을 적지 않는다.** 이름이 PC마다 달라서 적어 두면 다른 PC에서 오류가 난다. 서블릿 API는 Maven이 준다.
 
+## 화면을 만든 방법
+
+- **방 안에서는 주소가 바뀌지 않는다.** `useRoom`이 서버 메시지를 모아 방 모습 하나로 만들고, `RoomPage`가 그 모습에 맞는 화면(대기실, 듣고 맞히기, 정답 공개, 결과)을 고른다. 새로고침해도 서버가 마지막 상태를 다시 보내 주어 같은 화면으로 돌아온다.
+- **자리는 탭마다 따로 기억한다.** 탭의 `sessionStorage`에 있는 자리로는 바로 돌아가고, 탭을 닫았다가 다시 들어오면 `localStorage`를 보고 "돌아가기" 버튼을 보여 준다. 그래서 한 컴퓨터에서 탭 두 개로 두 사람이 될 수 있다.
+- **소리는 Web Audio로 예약해 튼다.** 노래를 미리 다 받아 풀어 두고, 서버 시각을 내 시계로 바꿔 그 순간에 정확히 1초만 튼다. 브라우저는 사람이 한 번 누르기 전에는 소리를 막으므로 입장하기 버튼이 소리를 켠다. 막혀 있으면 위에 켜기 버튼이 나온다.
+
+화면을 고치려면 `frontend/`에서 `npm install` 뒤 `npm run dev`로 보고(서버도 켜 둔다), 끝나면 `npm run build`로 결과를 `src/main/webapp/app/`에 넣는다. 화면 테스트는 `npm test`다.
+
 ## 이클립스에서 실행
 
 1. File → Import → Maven → Existing Maven Projects에서 이 폴더를 고른다.
 2. `src/main/resources/eumjal.env.example`을 `eumjal.env`로 복사하고 MySQL 접속 정보를 적는다. 다른 곳에 둔 파일을 쓰려면 환경 변수 `EUMJAL_ENV`에 경로를 적는다.
-3. MySQL에서 `db/schema.sql`, `db/seed.sql`을 차례로 실행한다.
+3. MySQL에서 `db/schema.sql`, `db/seed.sql`, `db/seed-sets.sql`을 차례로 실행한다.
 4. 프로젝트를 우클릭해 Run As → Run on Server에서 Tomcat 11을 고른다.
 5. `http://localhost:8080/eumjal/`을 연다(포트는 이클립스의 Tomcat 설정을 따른다).
 
@@ -51,13 +59,14 @@ eumjal/
 
 | 주소 | 하는 일 |
 |---|---|
+| `GET /`, `/rooms/new`, `/r/{코드}` | React 화면. 방 링크는 카톡 미리보기에 부른 사람과 세트 이름을 보여 준다 |
 | `GET /api/health` | 서버와 DB 상태 |
 | `POST /api/auth/signup`, `/login`, `/logout`, `GET /api/auth/me` | 회원가입, 로그인, 로그아웃, 내 정보 |
 | `GET /api/songs?q=` | 곡 찾기(회원). 이미 가진 곡을 먼저, 그다음 iTunes 결과 |
 | `GET /api/sets?tab=popular·recent·mine&q=&page=`, `POST /api/sets` | 세트 목록, 만들기(회원) |
 | `GET·PUT·DELETE /api/sets/{코드}`, `GET /api/sets/{코드}/edit` | 세트 상세(담긴 제목은 보내지 않음), 저장, 지우기, 만든 사람만 보는 내용 |
 | `GET /api/bots` | 봇 목록 |
-| `POST /api/rooms`, `GET /api/rooms/{코드}` | 방 만들기(손님도 가능), 들어가기 전 방 소개 |
+| `POST /api/rooms`, `GET /api/rooms/{코드}` | 방 만들기(손님도 가능, 한 주소에서 10분에 10개까지), 들어가기 전 방 소개 |
 | `WS /ws/room/{코드}` | 방 진행. 아래 표 |
 
 ## 방 실시간 메시지
@@ -88,6 +97,7 @@ eumjal/
 
 - **방 하나는 한 번에 한 가지 일만 한다.** 사람의 메시지와 예약된 일이 모두 `Room`을 잠그고 차례로 처리된다. 두 사람이 같은 순간에 답해도 점수가 꼬이지 않는다. 단계가 바뀌면 지난 단계에서 예약한 일은 무시된다.
 - **DB는 방을 기다리게 하지 않는다.** 진행 상태는 메모리에만 있고, 판이 끝나면 따로 도는 스레드가 한 트랜잭션으로 저장한다. 서버가 꺼지면 하던 판은 사라진다.
+- **잠깐 끊긴 사람은 5초 기다린다.** 그동안은 남은 사람이 다 맞혀도 곡을 끝내지 않는다. 5초가 지나면 그 사람 없이 이어 간다.
 - **느린 휴대폰이 방을 멈추지 않는다.** 사람마다 보낼 메시지를 줄 세우고, 300개가 밀리면 그 연결만 끊는다.
 - **시계와 DB를 밖에서 넣는다.** 테스트는 가짜 시계로 몇 분짜리 판을 바로 끝낸다.
 
