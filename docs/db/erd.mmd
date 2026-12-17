@@ -1,0 +1,203 @@
+erDiagram
+  song ||--o{ song_alias : song_id
+  song ||--o| song_stat : song_id
+  users ||--o{ quiz_set : owner_id
+  quiz_set |o--o{ quiz_set : forked_from
+  quiz_set ||--o{ quiz_set_item : set_id
+  song ||--o{ quiz_set_item : song_id
+  quiz_set ||--o{ quiz_set_tag : set_id
+  quiz_set ||--o{ quiz_set_like : set_id
+  users ||--o{ quiz_set_like : user_id
+  quiz_set ||--o{ report : set_id
+  users ||--o{ report : reporter_id
+  users |o--o{ report : handled_by
+  bot_profile ||--o{ bot_line : bot_id
+  users |o--o{ room : host_user_id
+  quiz_set ||--o{ room : set_id
+  room |o--o{ game : room_id
+  quiz_set ||--o{ game : set_id
+  game |o--o{ game : rematch_of
+  game ||--o{ game_player : game_id
+  users |o--o{ game_player : user_id
+  bot_profile |o--o{ game_player : bot_id
+  game ||--o{ game_round : game_id
+  song ||--o{ game_round : song_id
+  game_round ||--o{ answer_log : round_id
+  game_player ||--o{ answer_log : player_id
+  game ||--o{ chat_message : game_id
+  game_player ||--o{ chat_message : player_id
+  users {
+    BIGINT id PK
+    VARCHAR(20) login_id UK
+    CHAR(60) password_hash
+    VARCHAR(12) nickname
+    VARCHAR(12) character_code
+    ENUM role
+    ENUM status
+    INT skill_score
+    DATETIME created_at
+    DATETIME last_login_at
+  }
+  song {
+    BIGINT id PK
+    BIGINT itunes_track_id UK
+    VARCHAR(200) title
+    VARCHAR(200) display_title
+    VARCHAR(200) title_norm
+    VARCHAR(200) artist
+    VARCHAR(200) display_artist
+    BIGINT artist_id
+    VARCHAR(200) album
+    VARCHAR(50) genre
+    ENUM category
+    SMALLINT release_year
+    VARCHAR(500) preview_url
+    VARCHAR(500) artwork_url
+    VARCHAR(500) store_url
+    CHAR(2) country
+    BOOLEAN is_active
+    DATETIME created_at
+  }
+  song_alias {
+    BIGINT id PK
+    BIGINT song_id FK
+    VARCHAR(200) alias
+    VARCHAR(200) normalized
+  }
+  song_stat {
+    BIGINT song_id PK,FK
+    INT plays
+    INT correct_1s
+    INT correct_2s
+    INT correct_4s
+    ENUM difficulty
+    DATETIME updated_at
+  }
+  quiz_set {
+    BIGINT id PK
+    BIGINT owner_id FK
+    VARCHAR(40) title
+    VARCHAR(200) description
+    BOOLEAN is_public
+    ENUM status
+    INT play_count
+    INT like_count
+    BIGINT forked_from FK
+    DATETIME created_at
+    DATETIME updated_at
+  }
+  quiz_set_item {
+    BIGINT id PK
+    BIGINT set_id FK
+    BIGINT song_id FK
+    INT order_no
+    INT start_ms
+  }
+  quiz_set_tag {
+    BIGINT set_id PK,FK
+    VARCHAR(20) tag PK
+  }
+  quiz_set_like {
+    BIGINT set_id PK,FK
+    BIGINT user_id PK,FK
+    DATETIME created_at
+  }
+  report {
+    BIGINT id PK
+    BIGINT set_id FK
+    BIGINT reporter_id FK
+    ENUM reason
+    VARCHAR(200) detail
+    ENUM status
+    BIGINT handled_by FK
+    DATETIME handled_at
+    DATETIME created_at
+  }
+  bot_profile {
+    BIGINT id PK
+    VARCHAR(12) name UK
+    VARCHAR(100) persona
+    VARCHAR(12) character_code
+    TINYINT skill_1s
+    TINYINT skill_2s
+    TINYINT skill_4s
+    ENUM fav_category
+    TINYINT fav_bonus
+    INT speed_min_ms
+    INT speed_max_ms
+    TINYINT chattiness
+    BOOLEAN is_active
+  }
+  bot_line {
+    BIGINT id PK
+    BIGINT bot_id FK
+    ENUM trigger_type
+    VARCHAR(100) content
+  }
+  room {
+    BIGINT id PK
+    CHAR(4) code
+    CHAR(4) active_code UK
+    BIGINT host_user_id FK
+    VARCHAR(12) host_nickname
+    BIGINT set_id FK
+    TINYINT song_count
+    ENUM stage_mode
+    ENUM answer_mode
+    ENUM bot_level
+    BOOLEAN show_wrong
+    ENUM status
+    DATETIME created_at
+    DATETIME closed_at
+  }
+  game {
+    BIGINT id PK
+    BIGINT room_id FK
+    BIGINT set_id FK
+    BIGINT rematch_of FK
+    TINYINT song_count
+    ENUM stage_mode
+    ENUM answer_mode
+    CHAR(10) share_code UK
+    DATETIME started_at
+    DATETIME ended_at
+  }
+  game_player {
+    BIGINT id PK
+    BIGINT game_id FK
+    ENUM player_type
+    BIGINT user_id FK
+    BIGINT bot_id FK
+    VARCHAR(12) nickname
+    VARCHAR(12) character_code
+    INT total_score
+    TINYINT correct_count
+    TINYINT rank_no
+    INT skill_delta
+  }
+  game_round {
+    BIGINT id PK
+    BIGINT game_id FK
+    TINYINT round_no
+    BIGINT song_id FK
+    INT start_ms
+  }
+  answer_log {
+    BIGINT id PK
+    BIGINT round_id FK
+    BIGINT player_id FK
+    TINYINT stage_sec
+    VARCHAR(100) input_text
+    BOOLEAN is_correct
+    INT elapsed_ms
+    SMALLINT score
+  }
+  chat_message {
+    BIGINT id PK
+    BIGINT game_id FK
+    BIGINT player_id FK
+    TINYINT round_no
+    ENUM kind
+    VARCHAR(100) content
+    DATETIME(3) sent_at
+  }
