@@ -9,6 +9,8 @@ frontend/.vite/
 .run/
 # 운영 서버 폴더(scripts/deploy/install.sh 가 만든다)
 .prod/
+# 제출 파일(scripts/make-submit.sh 가 만든다)
+/submit/
 .playwright-mcp/
 __pycache__/
 
