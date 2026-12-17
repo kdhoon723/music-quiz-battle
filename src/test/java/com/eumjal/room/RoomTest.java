@@ -245,6 +245,26 @@ class RoomTest {
     }
 
     @Test
+    void 잠깐_끊긴_사람은_기다리고_오래_끊긴_사람은_기다리지_않는다() {
+        Client host = open(text());
+        Client friend = new Client().join(null, "친구", null);
+        host.send("START", null);
+        beginRound(host, friend);
+
+        room.disconnect(friend.seatId, friend);
+        host.send("ANSWER", answer(host));
+        timer.advance(Room.RECONNECT_WAIT_MS - 1);
+        assertNull(host.last("REVEAL"));
+        Client again = new Client().join(friend.token, null, null);
+        timer.advance(1_000);
+        assertNull(host.last("REVEAL"), "돌아왔으니 마저 풀 수 있다");
+
+        room.disconnect(again.seatId, again);
+        timer.advance(Room.RECONNECT_WAIT_MS + Room.ALL_SOLVED_WAIT_MS);
+        assertNotNull(host.last("REVEAL"));
+    }
+
+    @Test
     void 같은_회원이_다른_창에서_들어오면_자리를_옮겨_앉는다() {
         User user = new User(5, "kim", "도훈", "lp", User.Role.USER, 1000);
         open(text());

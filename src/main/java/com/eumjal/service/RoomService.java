@@ -178,7 +178,7 @@ public final class RoomService implements RoomServices {
                         song.releaseYear(), song.category()));
             }
         }
-        return new RoomSet(row.id(), row.code(), row.title(), setDao.card(row.id()).covers(), questions, decoys);
+        return new RoomSet(row.id(), row.code(), row.title(), setDao.card(row.id()).covers(), row.tags(), questions, decoys);
     }
 
     private static Question toQuestion(SetDAO.ItemRow item, List<String> tags) {

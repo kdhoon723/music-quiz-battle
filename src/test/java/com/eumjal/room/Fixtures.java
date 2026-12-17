@@ -37,7 +37,7 @@ final class Fixtures {
             decoys.add(new Decoy(question.songId(), question.artistId(), question.title(), question.artist(), 2017,
                     question.category()));
         }
-        return new RoomSet(1, "setcode", "발라드 모음", List.of(), questions, decoys);
+        return new RoomSet(1, "setcode", "발라드 모음", List.of(), List.of("발라드"), questions, decoys);
     }
 
     static BotProfile bot(long id, int skill1s, int skill2s, int skill4s, int wrongRate, int chattiness) {

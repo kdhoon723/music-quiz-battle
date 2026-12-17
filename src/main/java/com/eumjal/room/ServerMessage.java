@@ -58,18 +58,19 @@ sealed interface ServerMessage {
     record RoundResult(int playerId, Integer stage, int elapsedMs, int score, int total) {
     }
 
-    record Reveal(int round, int total, String title, String originalTitle, String artist, String artworkUrl,
+    record Reveal(int round, int total, String title, String originalTitle, String artist, Integer releaseYear, String artworkUrl,
             String storeUrl, List<RoundResult> results, long nextAt) implements ServerMessage {
     }
 
     record Ranking(int playerId, String nickname, String characterCode, GameRecord.PlayerType playerType, int rank,
-            int score, int correctCount, int skillDelta) {
+            int score, int correctCount, int firstStageCount, int averageMs, int skillDelta) {
     }
 
     record BestMoment(int playerId, String nickname, String title, int stage, int elapsedMs) {
     }
 
-    record PlayedSong(String title, String artist, String artworkUrl, String storeUrl) {
+    /** solvedBy 는 이 곡을 맞힌 사람들의 자리 번호다. */
+    record PlayedSong(String title, String artist, String artworkUrl, String storeUrl, List<Integer> solvedBy) {
     }
 
     record Finished(List<Ranking> ranking, Integer championId, BestMoment bestMoment, List<PlayedSong> songs)

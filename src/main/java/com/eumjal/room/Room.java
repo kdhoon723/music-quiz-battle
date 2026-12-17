@@ -11,6 +11,8 @@ import java.util.Optional;
 import java.util.Random;
 import java.util.Set;
 import java.util.function.Predicate;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 import com.eumjal.game.AnswerJudge;
 import com.eumjal.game.AnswerNormalizer;
@@ -57,6 +59,8 @@ public final class Room {
     private static final long LOBBY_SEAT_MS = 3 * 60_000;
     private static final long EMPTY_ROOM_MS = 10 * 60_000;
     private static final long IDLE_ROOM_MS = 30 * 60_000;
+    /** 와이파이가 잠깐 끊긴 사람을 이만큼은 기다린다. 그동안은 남은 사람이 다 맞혀도 곡을 끝내지 않는다. */
+    static final int RECONNECT_WAIT_MS = 5_000;
     private static final int BOT_CHAT_GAP_MS = 2_200;
     private static final int BOT_CHAT_LATE_MS = 6_000;
     private static final int MAX_TEXT = 100;
@@ -233,7 +237,14 @@ public final class Room {
         seat.connection = null;
         seat.disconnectedAt = timer.now();
         broadcastState();
-        advanceIfDone();
+        // 기다리는 사이 단계가 바뀔 수 있어 단계에 묶이는 later 를 쓰지 않는다
+        timer.after(RECONNECT_WAIT_MS, () -> {
+            synchronized (this) {
+                if (!closed && !seat.isConnected()) {
+                    advanceIfDone();
+                }
+            }
+        });
     }
 
     private void leave(Seat seat) {
@@ -485,7 +496,7 @@ public final class Room {
 
     /** 모두 노래를 받으면 기다리지 않고 시작한다. */
     private void startWhenLoaded() {
-        List<Seat> humans = activeHumans();
+        List<Seat> humans = awaitedHumans();
         if (!humans.isEmpty() && humans.stream().allMatch(seat -> seat.loaded)) {
             startStage(0);
         }
@@ -527,7 +538,7 @@ public final class Room {
             startWhenLoaded();
             return;
         }
-        List<Seat> humans = activeHumans();
+        List<Seat> humans = awaitedHumans();
         if (phase != Phase.LISTENING || humans.isEmpty()) {
             return;
         }
@@ -615,7 +626,8 @@ public final class Room {
             }
         }
         currentMessage = new ServerMessage.Reveal(round + 1, questions.size(), question.title(),
-                question.originalTitle(), question.artist(), ItunesSong.artworkSize(question.artworkUrl(), 600),
+                question.originalTitle(), question.artist(), question.releaseYear(),
+                ItunesSong.artworkSize(question.artworkUrl(), 600),
                 question.storeUrl(),
                 playing.stream().map(seat -> new ServerMessage.RoundResult(seat.id,
                         seat.hasSolved() ? seat.solvedStage.getSeconds() : null, seat.solvedMs, seat.roundScore,
@@ -653,13 +665,13 @@ public final class Room {
                     seat.isBot() ? seat.brain.profile().id() : null, seat.nickname, seat.characterCode, seat.score,
                     seat.correctCount, rank, seat.skillDelta));
             ranking.add(new ServerMessage.Ranking(seat.id, seat.nickname, seat.characterCode, seat.type(), rank,
-                    seat.score, seat.correctCount, seat.skillDelta));
+                    seat.score, seat.correctCount, (int) solvedBy(seat).filter(entry -> entry.stage() == Stage.ONE).count(),
+                    (int) solvedBy(seat).mapToInt(AnswerEntry::elapsedMs).average().orElse(0), seat.skillDelta));
         }
         Integer champion = ranked.stream().filter(seat -> !seat.isBot() && seat.score > 0).findFirst()
                 .map(seat -> seat.id).orElse(null);
         currentMessage = new ServerMessage.Finished(ranking, champion, bestMoment(),
-                questions.stream().map(question -> new ServerMessage.PlayedSong(question.title(), question.artist(),
-                        ItunesSong.artworkSize(question.artworkUrl(), 300), question.storeUrl())).toList());
+                IntStream.range(0, questions.size()).mapToObj(this::playedSong).toList());
         broadcastState();
         broadcast(currentMessage);
 
@@ -668,6 +680,18 @@ public final class Room {
         botTalk(Trigger.GAME_WIN, 1.5, "", "", null, bot -> bot == top && top.score > 0);
         botTalk(Trigger.GAME_LAST, 1.2, "", "", null, bot -> bot == last && last != top);
         save(ranked, players);
+    }
+
+    private Stream<AnswerEntry> solvedBy(Seat seat) {
+        return answers.stream().filter(entry -> entry.correct() && entry.seat() == seat);
+    }
+
+    private ServerMessage.PlayedSong playedSong(int index) {
+        Question question = questions.get(index);
+        return new ServerMessage.PlayedSong(question.title(), question.artist(),
+                ItunesSong.artworkSize(question.artworkUrl(), 300), question.storeUrl(),
+                answers.stream().filter(entry -> entry.correct() && entry.round() == index)
+                        .map(entry -> entry.seat().id).toList());
     }
 
     /** 가장 빠른 정답. 사람 것이 있으면 사람 것을 고른다. */
@@ -924,6 +948,12 @@ public final class Room {
         return seats.stream().filter(Seat::isActiveHuman).toList();
     }
 
+    /** 지금 곡을 같이 하고 있어서 기다려야 하는 사람. 막 끊긴 사람도 들어간다. */
+    private List<Seat> awaitedHumans() {
+        return seats.stream().filter(seat -> seat.isActiveHuman()
+                || !seat.isBot() && seat.playing && !isAway(seat, timer.now(), RECONNECT_WAIT_MS - 1)).toList();
+    }
+
     private Seat seat(int seatId) {
         return seats.stream().filter(seat -> seat.id == seatId).findFirst().orElse(null);
     }
@@ -960,13 +990,18 @@ public final class Room {
     }
 
     /** 들어오기 전에 보여 줄 방 소개. */
-    public record Preview(String code, String setTitle, String hostNickname, int playerCount, int maxPlayers,
-            boolean playing, List<String> usedCharacters) {
+    public record Preview(String code, String setTitle, List<String> covers, List<String> tags, int songCount,
+            String hostNickname, String hostCharacter, int maxPlayers, boolean playing, List<Guest> players) {
+    }
+
+    public record Guest(String nickname, String characterCode, boolean bot) {
     }
 
     public synchronized Preview preview() {
-        return new Preview(code, set.title(), host.nickname, seats.size(), MAX_PLAYERS, inGame(),
-                seats.stream().map(seat -> seat.characterCode).toList());
+        return new Preview(code, set.title(), set.covers(), set.tags(),
+                Math.min(settings.songCount(), set.questions().size()), host.nickname, host.characterCode, MAX_PLAYERS,
+                inGame(), seats.stream().map(seat -> new Guest(seat.nickname, seat.characterCode, seat.isBot()))
+                        .toList());
     }
 
     public synchronized RoomSettings getSettings() {
