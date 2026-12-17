@@ -173,3 +173,27 @@ SQL은 테이블이랑 기본 데이터가 들어간 덤프로 만들어 주고.
 이번 수정은 지금 운영에 같이 올려 줘. 열린 방 없는지 보고.
 이클립스는 내가 PDF 보고 열어 볼게.
 ```
+
+## STEP 11. 이클립스에서 직접 열어 보기 (2026-12-18)
+
+```
+이클립스 최신판(2026-12, Tomcat 11.0.30) 새로 깔아서 PDF 순서대로 열어 봤는데 두 군데서 막혔어. 결국 돌아가긴 해.
+
+1. Import 끝나도 빨간 오류 107개 (JSP 쪽 tag library descriptor 못 찾음, HttpServletRequest cannot be resolved). Maven → Update Project 하면 0개 되는데, 교수님은 처음 열자마자 빨간 거 보게 됨. 압축 쪽에서 막을 수 있으면 막고, 안 되면 PDF에 Update Project를 기본 순서로 넣어 줘.
+2. Run on Server에서 Tomcat v11.0 고르면 Finish가 회색이라 Next 눌러서 톰캣 폴더 넣어야 함. 그렇게 해도 첫 실행은 "failed to start" + ClassNotFoundException: org.apache.catalina.startup.Bootstrap 나고, Run on Server 다시 누르면 "cannot be run on any server" 뜸. Servers 창에서 초록 Start 누르면 바로 됨. 원인 찾아서 고칠 수 있으면 고치고, 아니면 PDF에 이 순서 적어 줘.
+3. 이 이클립스는 Java 25가 필요한데 설치 파일에 JRE가 들어 있어서 따로 할 건 없었어. PDF의 "2026-06 기준"은 맞춰 줘.
+
+이클립스는 ~/tools/eclipse-check/eclipse 에 있으니까 고친 다음 새 워크스페이스에서 PDF대로 다시 해 보고 알려 줘. DB는 확인용 컨테이너 따로 띄우고 끝나면 지우고. PDF는 계속 한 장으로.
+```
+
+## STEP 12. 폰 크기 화면 고치기 (2026-12-18)
+
+```
+이클립스 거 하고 나서 이것도 같이 고쳐 줘. 폰 크기로 공개 서버에서 4대 붙여서 한 판 돌려 봤는데 소리 맞추는 건 잘 되더라. 화면에서 세 개 걸렸어.
+
+1. 갤럭시 S24(360px)에서 링크로 들어오는 화면에 가로 스크롤 생김. 표지 3장 겹친 거가 -9px~368px까지 나가.
+2. 라운드 화면에서 피드 윗부분이 1초·2초·4초 표시 밑으로 잘려서 보여. "나 정답! +753" 배너가 반쯤 가려짐.
+3. 정답 공개 화면 "Apple Music에서 듣기" 버튼이 375~412px에서 세 줄로 접혀.
+
+고치면 360px랑 아이폰 SE 크기로 다시 찍어서 확인해 줘. 운영에는 열린 방 없을 때 올리고.
+```
