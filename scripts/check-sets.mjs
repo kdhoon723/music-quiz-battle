@@ -11,6 +11,7 @@ const other = await member(base, "다른이");
 const guest = (path) => fetch(`${base}/api${path}`);
 
 assert.equal((await guest("/songs?q=아이유")).status, 401);
+// 기본 세트(db/seed-sets.sql)에 없는 곡만 쓴다. 있는 곡은 이미 한글 정답이 있어 결과가 달라진다
 const pick = async (query, want) => {
   const { status, body } = await owner("GET", `/songs?q=${encodeURIComponent(query)}`);
   assert.equal(status, 200, query);
@@ -18,25 +19,25 @@ const pick = async (query, want) => {
   return { trackId: song.trackId, startMs: 0, aliases: [] };
 };
 const items = [];
-for (const [query, want] of [["밤편지", "Through the Night"], ["DAY6 예뻤어", "You Were Beautiful"], ["뉴진스 ditto", "Ditto"], ["아이유 좋은 날", "Good Day"], ["에잇 아이유", "eight"]]) {
+for (const [query, want] of [["아이유 가을 아침", "Autumn Morning"], ["DAY6 zombie", "Zombie"], ["뉴진스 omg", "OMG"], ["아이유 블루밍", "Blueming"], ["에잇 아이유", "eight"]]) {
   items.push(await pick(query, want));
 }
-items[0].aliases = ["밤편지"];
+items[0].aliases = ["가을 아침"];
 items[0].startMs = 12_000;
-items[3].aliases = ["좋은 날"];
+items[3].aliases = ["블루밍"];
 
 const form = { title: "확인용 세트", description: "", isPublic: false, tags: ["발라드"], items };
 const made = await owner("POST", "/sets", form);
 assert.equal(made.status, 201, JSON.stringify(made.body));
 const { code } = made.body;
-assert.equal(made.body.items[0].title, "밤편지");
-assert.equal(made.body.items[0].originalTitle, "Through the Night");
+assert.equal(made.body.items[0].title, "가을 아침");
+assert.equal(made.body.items[0].originalTitle, "Autumn Morning");
 assert.deepEqual(made.body.items.map((item) => item.needsKorean), [false, true, true, false, true]);
 assert.ok(made.body.items[4].commonAliases.includes("eight"));
 console.log("만들기: 한글 정답, 한글 정답 없는 곡 표시, feat 를 뺀 정답 확인");
 
 const detail = await (await guest(`/sets/${code}`)).text();
-for (const leak of ["밤편지", "Through the Night", "Ditto"]) assert.ok(!detail.includes(leak), `상세에 ${leak}`);
+for (const leak of ["가을 아침", "Autumn Morning", "OMG"]) assert.ok(!detail.includes(leak), `상세에 ${leak}`);
 assert.equal(JSON.parse(detail).playable, true);
 assert.ok(!(await (await guest("/sets?tab=recent")).text()).includes(code), "비공개 세트가 목록에 보임");
 console.log("상세: 제목이 새지 않음, 비공개는 목록에 없음");
@@ -45,7 +46,7 @@ assert.equal((await other("GET", `/sets/${code}/edit`)).status, 403);
 assert.equal((await other("PUT", `/sets/${code}`, form)).status, 403);
 assert.equal((await other("DELETE", `/sets/${code}`)).status, 403);
 const saved = await owner("PUT", `/sets/${code}`, { ...form, isPublic: true, items: [...items].reverse() });
-assert.equal(saved.body.items.at(-1).title, "밤편지");
+assert.equal(saved.body.items.at(-1).title, "가을 아침");
 assert.equal(saved.body.items.at(-1).startMs, 12_000);
 assert.ok((await (await guest("/sets?tab=recent&q=확인용")).text()).includes(code));
 console.log("고치기: 순서와 시작 지점 저장, 남은 못 고침, 공개하면 목록에 보임");
