@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 20241476-김도훈-(2026-12-17) -->
+<Context>
+    <!-- 다른 사이트에서 보낸 POST 에는 로그인 쿠키를 싣지 않는다 -->
+    <CookieProcessor sameSiteCookies="lax" />
+</Context>
