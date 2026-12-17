@@ -65,6 +65,12 @@ public class AuthService {
         users.updatePassword(user.id(), BCrypt.hashpw(next, BCrypt.gensalt()));
     }
 
+    /** 비밀번호를 잊은 회원에게 관리자가 새로 정해 준다. */
+    public void resetPassword(long userId, String next) throws SQLException {
+        SignupForm.checkPassword(next);
+        users.updatePassword(userId, BCrypt.hashpw(next, BCrypt.gensalt()));
+    }
+
     private static ApiException wrongLogin() {
         return new ApiException(401, "password", "아이디나 비밀번호가 달라요");
     }

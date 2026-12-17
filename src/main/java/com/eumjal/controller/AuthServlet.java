@@ -102,7 +102,7 @@ public class AuthServlet extends ApiServlet {
         }
     }
 
-    private void startSession(HttpServletRequest request, User user) {
+    static void startSession(HttpServletRequest request, User user) {
         request.getSession(true).setAttribute(LOGIN_USER, user);
         // 로그인 전에 심어 둔 세션 번호를 계속 쓰지 못하게 바꾼다
         request.changeSessionId();

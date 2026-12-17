@@ -23,7 +23,7 @@ import java.util.stream.Collectors;
  */
 public class ItunesClient {
 
-    private static final List<String> COUNTRIES = List.of("US", "JP");
+    public static final List<String> COUNTRIES = List.of("US", "JP");
     private static final int SEARCH_LIMIT = 25;
     private static final int LOOKUP_LIMIT = 100;
     private static final int CACHE_SIZE = 300;
@@ -43,7 +43,13 @@ public class ItunesClient {
     };
 
     public List<ItunesSong> search(String term) throws IOException {
-        String key = term.strip().toLowerCase(Locale.ROOT);
+        return search(term, COUNTRIES);
+    }
+
+    /** 적은 순서대로 찾아 결과가 있는 첫 스토어의 것을 준다. */
+    public List<ItunesSong> search(String term, List<String> countries) throws IOException {
+        String words = term.strip().toLowerCase(Locale.ROOT);
+        String key = countries + words;
         synchronized (cache) {
             Cached hit = cache.get(key);
             if (hit != null && System.currentTimeMillis() - hit.savedAt() < CACHE_MS) {
@@ -51,9 +57,9 @@ public class ItunesClient {
             }
         }
         List<ItunesSong> found = List.of();
-        for (String country : COUNTRIES) {
+        for (String country : countries) {
             found = get("search?media=music&entity=song&limit=" + SEARCH_LIMIT + "&term="
-                    + URLEncoder.encode(key, StandardCharsets.UTF_8), country);
+                    + URLEncoder.encode(words, StandardCharsets.UTF_8), country);
             if (!found.isEmpty()) {
                 break;
             }

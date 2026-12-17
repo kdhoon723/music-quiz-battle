@@ -343,11 +343,11 @@ public class SetDAO {
         }
     }
 
-    private interface Work {
+    interface Work {
         void run(Connection connection) throws SQLException;
     }
 
-    private static void inTransaction(Work work) throws SQLException {
+    static void inTransaction(Work work) throws SQLException {
         try (Connection connection = Database.getConnection()) {
             connection.setAutoCommit(false);
             try {

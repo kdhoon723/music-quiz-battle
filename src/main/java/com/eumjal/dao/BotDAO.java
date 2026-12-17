@@ -16,7 +16,7 @@ import com.eumjal.model.BotProfile.Trigger;
 import com.eumjal.model.Song;
 import com.eumjal.util.Database;
 
-/** bot_profile, bot_line 테이블을 읽는다. */
+/** bot_profile, bot_line 테이블을 읽고 쓴다. 고친 것은 다음에 만드는 방부터 쓰인다. */
 public class BotDAO {
 
     public List<BotProfile> findAll() throws SQLException {
@@ -46,5 +46,35 @@ public class BotDAO {
             }
             return bots;
         }
+    }
+
+    public record Line(long id, String content) {
+    }
+
+    /** 한 상황의 대사를 고칠 수 있게 번호와 함께 읽는다. */
+    public List<Line> lines(long botId, Trigger trigger) throws SQLException {
+        return Sql.list("SELECT id, content FROM bot_line WHERE bot_id = ? AND trigger_type = ? ORDER BY id",
+                row -> new Line(row.getLong("id"), row.getString("content")), botId, trigger.name());
+    }
+
+    /** 이름, 소개, 캐릭터, 대사는 빼고 실력과 성격만 저장한다. */
+    public void update(BotProfile bot) throws SQLException {
+        Sql.update("UPDATE bot_profile SET skill_1s = ?, skill_2s = ?, skill_4s = ?, fav_category = ?, fav_bonus = ?,"
+                + " wrong_rate = ?, speed_min_ms = ?, speed_max_ms = ?, chattiness = ? WHERE id = ?", bot.skill1s(),
+                bot.skill2s(), bot.skill4s(), bot.favCategory() == null ? null : bot.favCategory().name(),
+                bot.favBonus(), bot.wrongRate(), bot.speedMinMs(), bot.speedMaxMs(), bot.chattiness(), bot.id());
+    }
+
+    public void addLine(long botId, Trigger trigger, String content) throws SQLException {
+        Sql.update("INSERT INTO bot_line (bot_id, trigger_type, content) VALUES (?, ?, ?)", botId, trigger.name(),
+                content);
+    }
+
+    public void updateLine(long botId, long lineId, String content) throws SQLException {
+        Sql.update("UPDATE bot_line SET content = ? WHERE id = ? AND bot_id = ?", content, lineId, botId);
+    }
+
+    public void deleteLine(long botId, long lineId) throws SQLException {
+        Sql.update("DELETE FROM bot_line WHERE id = ? AND bot_id = ?", lineId, botId);
     }
 }

@@ -7,6 +7,7 @@ import java.nio.charset.StandardCharsets;
 import java.sql.SQLException;
 
 import com.eumjal.model.User;
+import com.eumjal.service.AuthService;
 import com.eumjal.util.ApiException;
 import com.eumjal.util.Json;
 import com.eumjal.util.RateLimiter;
@@ -23,6 +24,8 @@ public abstract class ApiServlet extends HttpServlet {
 
     private static final long serialVersionUID = 1L;
     private static final int MAX_BODY = 64 * 1024;
+
+    private final transient AuthService auth = new AuthService();
 
     private record ErrorBody(String message, String field) {
     }
@@ -69,12 +72,20 @@ public abstract class ApiServlet extends HttpServlet {
         return session == null ? null : (User) session.getAttribute(AuthServlet.LOGIN_USER);
     }
 
-    protected static User requireUser(HttpServletRequest request) {
+    /** 로그인한 회원. 로그인한 뒤에 정지된 계정도 바로 막히도록 DB 에서 다시 읽는다. */
+    protected final User requireUser(HttpServletRequest request) {
         User user = currentUser(request);
         if (user == null) {
             throw new ApiException(401, null, "로그인해 주세요");
         }
-        return user;
+        try {
+            return auth.reload(user).orElseThrow(() -> {
+                request.getSession().invalidate();
+                return new ApiException(403, null, "이용이 정지된 계정이에요");
+            });
+        } catch (SQLException e) {
+            throw databaseError(e);
+        }
     }
 
     /** 한 주소에서 너무 자주 하면 막는다. 내 컴퓨터에서 개발하고 확인할 때는 세지 않는다. */

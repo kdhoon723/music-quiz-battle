@@ -44,7 +44,8 @@ async function play(who, solve) {
 
 const [a, b, c] = await Promise.all([play(first, 5), play(second, 3), play(guest, 6)]);
 assert.deepEqual([a, b, c].map(({ result }) => [result.saved, result.correctCount, result.member]), [[true, 5, true], [true, 3, true], [true, 6, false]]);
-assert.equal(a.result.skillDelta, 5 * 10 - 3);
+// 맞히면 난이도에 따라 5, 10, 20점이라 곡 통계가 쌓이면 값이 달라진다. 정확한 규칙은 JUnit 이 본다
+assert.ok(a.result.skillDelta >= 5 * 5 - 3 && a.result.skillDelta <= 5 * 20 - 3, `실력 점수 ${a.result.skillDelta}`);
 // 같은 세트를 여럿이 한꺼번에 끝내도 모두 저장되어야 한다
 const crowd = await Promise.all(Array.from({ length: 12 }, () => play(guest, 1)));
 assert.ok(crowd.every(({ result }) => result.saved), "동시에 끝난 판이 저장되지 않음");
