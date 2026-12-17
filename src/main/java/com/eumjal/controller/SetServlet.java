@@ -7,7 +7,6 @@ import java.sql.SQLException;
 import com.eumjal.model.User;
 import com.eumjal.service.SetForm;
 import com.eumjal.service.SetService;
-import com.eumjal.util.ApiException;
 
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServletRequest;

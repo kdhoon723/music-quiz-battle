@@ -25,7 +25,6 @@ import com.eumjal.game.Stage;
 import com.eumjal.model.BotProfile;
 import com.eumjal.model.BotProfile.Trigger;
 import com.eumjal.model.CharacterCode;
-import com.eumjal.model.Song;
 import com.eumjal.model.User;
 import com.eumjal.music.ItunesSong;
 import com.eumjal.util.ApiException;

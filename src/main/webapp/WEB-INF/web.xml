@@ -5,8 +5,6 @@
          xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-app_6_0.xsd"
          version="6.0">
     <display-name>eumjal</display-name>
-    <request-character-encoding>UTF-8</request-character-encoding>
-    <response-character-encoding>UTF-8</response-character-encoding>
     <session-config>
         <!-- 휴대폰에서 올 때마다 다시 로그인하지 않게 7일 동안 둔다(분, 초) -->
         <session-timeout>10080</session-timeout>

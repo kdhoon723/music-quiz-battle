@@ -65,7 +65,12 @@ eumjal/
 
 ## 제출 파일
 
-`scripts/make-submit.sh`가 `submit/`에 이클립스 프로젝트 압축, React 소스 압축, SQL 덤프, 실행 방법을 만든다. Docker가 필요하다. 덤프는 잠깐 띄운 빈 MySQL에 `db/*.sql`을 넣고 뽑아서 서비스의 회원 정보가 섞이지 않는다. 체험 계정(`db/seed-demo.sql`)은 이 덤프에만 들어간다. 보고서에 쓸 [테스트 표](report/테스트.md)와 [화면 캡처](report/화면.md)는 `docs/report/`에 있다.
+`scripts/make-submit.sh`가 `submit/`에 이클립스 프로젝트 압축, React 소스 압축, SQL 덤프, 실행 방법을 만든다. Docker가 필요하다. 덤프는 잠깐 띄운 빈 MySQL에 `db/*.sql`을 넣고 뽑아서 서비스의 회원 정보가 섞이지 않는다. 체험 계정(`db/seed-demo.sql`)은 이 덤프에만 들어간다. 압축에는 이클립스가 처음부터 오류 없이 열고 실행하게 하는 설정 두 개가 있다.
+
+- `.settings/org.eclipse.wst.validation.prefs`: 빌드할 때 JSP 검사를 끈다. 가져온 직후에는 라이브러리가 아직 없어서 멀쩡한 JSP에도 오류가 남기 때문이다. 오른쪽 클릭 → Validate로는 검사할 수 있다.
+- `.settings/Tomcat v11.0 Server at localhost.launch`: 톰캣 첫 실행이 클래스패스 없이 시작되는 이클립스 버그를 피한다.
+
+보고서에 쓸 [테스트 표](report/테스트.md)와 [화면 캡처](report/화면.md)는 `docs/report/`에 있다.
 
 ## 배포
 

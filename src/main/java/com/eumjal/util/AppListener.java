@@ -30,6 +30,9 @@ public class AppListener implements ServletContextListener {
 
     @Override
     public void contextInitialized(ServletContextEvent event) {
+        // web.xml 에 쓰면 이클립스가 태그를 몰라 프로젝트를 펼칠 때 오류 창을 띄운다
+        event.getServletContext().setRequestCharacterEncoding("UTF-8");
+        event.getServletContext().setResponseCharacterEncoding("UTF-8");
         try {
             Database.open();
         } catch (IOException e) {

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- 20241476-김도훈-(2026-12-18)
+     이클립스(2026-12)는 Tomcat 실행 설정을 처음 만들 때 VM 인수가 비어 있으면 톰캣 클래스패스를 빼먹어 첫 실행이 실패한다.
+     VM 인수가 이미 있는 설정을 두면 이클립스가 이 파일을 찾아 나머지를 채운다. -->
+<launchConfiguration type="org.eclipse.jst.server.tomcat.core.launchConfigurationType">
+    <stringAttribute key="org.eclipse.jdt.launching.VM_ARGUMENTS" value="-Dfile.encoding=UTF-8"/>
+    <stringAttribute key="server-id" value="Tomcat v11.0 Server at localhost"/>
+</launchConfiguration>
