@@ -58,7 +58,7 @@ CREATE TABLE song_alias (
   PRIMARY KEY (id),
   UNIQUE KEY uk_song_alias (song_id, normalized),
   CONSTRAINT fk_alias_song FOREIGN KEY (song_id) REFERENCES song (id) ON DELETE CASCADE
-) COMMENT='정답 별칭';
+) COMMENT='모든 문제집에서 쓰는 정답. 관리자가 고친다';
 
 CREATE TABLE song_stat (
   song_id    BIGINT   NOT NULL,
@@ -76,6 +76,7 @@ CREATE TABLE song_stat (
 
 CREATE TABLE quiz_set (
   id          BIGINT       NOT NULL AUTO_INCREMENT,
+  share_code  CHAR(10)     NOT NULL COMMENT '주소에 쓰는 코드. 번호를 차례로 넣어 비공개 세트를 찾지 못하게 한다',
   owner_id    BIGINT       NOT NULL,
   title       VARCHAR(40)  NOT NULL,
   description VARCHAR(200) NOT NULL DEFAULT '',
@@ -87,6 +88,7 @@ CREATE TABLE quiz_set (
   created_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
+  UNIQUE KEY uk_set_share (share_code),
   KEY ix_set_popular (status, is_public, play_count),
   KEY ix_set_recent (status, is_public, created_at),
   CONSTRAINT fk_set_owner FOREIGN KEY (owner_id) REFERENCES users (id),
@@ -106,6 +108,15 @@ CREATE TABLE quiz_set_item (
   CONSTRAINT fk_item_song FOREIGN KEY (song_id) REFERENCES song (id),
   CONSTRAINT ck_item_start CHECK (start_ms BETWEEN 0 AND 26000)
 ) COMMENT='문제집에 담긴 곡';
+
+CREATE TABLE quiz_set_item_alias (
+  item_id    BIGINT       NOT NULL,
+  normalized VARCHAR(200) COLLATE utf8mb4_bin NOT NULL,
+  alias      VARCHAR(100) NOT NULL,
+  order_no   TINYINT      NOT NULL,
+  PRIMARY KEY (item_id, normalized),
+  CONSTRAINT fk_item_alias FOREIGN KEY (item_id) REFERENCES quiz_set_item (id) ON DELETE CASCADE
+) COMMENT='만든 사람이 넣은 정답. 이 문제집에서만 쓴다. 모두가 쓰는 정답은 song_alias';
 
 CREATE TABLE quiz_set_tag (
   set_id BIGINT      NOT NULL,
@@ -155,7 +166,8 @@ CREATE TABLE bot_profile (
   skill_4s       TINYINT      NOT NULL,
   fav_category   ENUM('BALLAD','IDOL','ETC') NULL COMMENT '좋아하는 song.category',
   fav_bonus      TINYINT      NOT NULL DEFAULT 0 COMMENT '좋아하는 분류면 더할 확률(%p)',
-  speed_min_ms   INT          NOT NULL,
+  wrong_rate     TINYINT      NOT NULL DEFAULT 30 COMMENT '모를 때 틀린 답이라도 칠 확률(%)',
+  speed_min_ms   INT          NOT NULL COMMENT '듣고 떠올리는 데 걸리는 시간',
   speed_max_ms   INT          NOT NULL,
   chattiness     TINYINT      NOT NULL COMMENT '대사를 말할 확률(%)',
   is_active      BOOLEAN      NOT NULL DEFAULT TRUE,
@@ -168,7 +180,7 @@ CREATE TABLE bot_profile (
 CREATE TABLE bot_line (
   id           BIGINT       NOT NULL AUTO_INCREMENT,
   bot_id       BIGINT       NOT NULL,
-  trigger_type ENUM('JOIN','ROUND_START','WRONG','CORRECT_FAST','CORRECT_LATE','OTHER_FIRST','NOBODY','GAME_WIN','GAME_LAST','CALLED') NOT NULL,
+  trigger_type ENUM('JOIN','GREET','ROUND_START','KNOW','LOST','OFF_GENRE','WRONG','CORRECT_FAST','CORRECT_LATE','OTHER_FIRST','PRAISE','NOBODY','GAME_WIN','GAME_LAST','CALLED','LAUGH') NOT NULL,
   content      VARCHAR(100) NOT NULL COMMENT '{nickname}, {artist}, {stage} 를 채워 쓴다',
   PRIMARY KEY (id),
   KEY ix_line_trigger (bot_id, trigger_type),

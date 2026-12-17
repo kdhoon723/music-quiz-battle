@@ -7,7 +7,6 @@ import java.sql.SQLException;
 import com.eumjal.model.User;
 import com.eumjal.service.AuthService;
 import com.eumjal.service.SignupForm;
-import com.eumjal.util.ApiException;
 
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServletRequest;
@@ -32,10 +31,9 @@ public class AuthServlet extends ApiServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws IOException {
         if (!"/me".equals(request.getPathInfo())) {
-            throw new ApiException(404, null, "없는 주소예요");
+            throw notFound();
         }
-        HttpSession session = request.getSession(false);
-        send(response, 200, new Me(session == null ? null : (User) session.getAttribute(LOGIN_USER)));
+        send(response, 200, new Me(currentUser(request)));
     }
 
     @Override
@@ -61,7 +59,7 @@ public class AuthServlet extends ApiServlet {
                     }
                     send(response, 200, new Me(null));
                 }
-                default -> throw new ApiException(404, null, "없는 주소예요");
+                default -> throw notFound();
             }
         } catch (SQLException e) {
             throw databaseError(e);

@@ -2,24 +2,25 @@
 package com.eumjal.controller;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.sql.SQLException;
 
+import com.eumjal.model.User;
 import com.eumjal.util.ApiException;
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
+import com.eumjal.util.Json;
 import com.google.gson.JsonParseException;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 
 /** JSON API 의 공통 부분. 본문 읽기, 응답 쓰기, 오류를 한 모양으로 바꾸는 일을 맡는다. */
 public abstract class ApiServlet extends HttpServlet {
 
     private static final long serialVersionUID = 1L;
     private static final int MAX_BODY = 64 * 1024;
-    private static final Gson GSON = new GsonBuilder().serializeNulls().create();
 
     private record ErrorBody(String message, String field) {
     }
@@ -38,7 +39,7 @@ public abstract class ApiServlet extends HttpServlet {
     protected final void send(HttpServletResponse response, int status, Object body) throws IOException {
         response.setStatus(status);
         response.setContentType("application/json");
-        response.getWriter().write(GSON.toJson(body));
+        response.getWriter().write(Json.GSON.toJson(body));
     }
 
     protected final <T> T readBody(HttpServletRequest request, Class<T> type) throws IOException {
@@ -51,7 +52,7 @@ public abstract class ApiServlet extends HttpServlet {
             throw new ApiException(413, null, "보낸 내용이 너무 큽니다");
         }
         try {
-            T body = GSON.fromJson(new String(bytes, java.nio.charset.StandardCharsets.UTF_8), type);
+            T body = Json.GSON.fromJson(new String(bytes, StandardCharsets.UTF_8), type);
             if (body != null) {
                 return body;
             }
@@ -59,6 +60,34 @@ public abstract class ApiServlet extends HttpServlet {
             log("JSON 을 읽지 못함: " + e.getMessage());
         }
         throw new ApiException(400, null, "보낸 내용을 읽을 수 없습니다");
+    }
+
+    protected static User currentUser(HttpServletRequest request) {
+        HttpSession session = request.getSession(false);
+        return session == null ? null : (User) session.getAttribute(AuthServlet.LOGIN_USER);
+    }
+
+    protected static User requireUser(HttpServletRequest request) {
+        User user = currentUser(request);
+        if (user == null) {
+            throw new ApiException(401, null, "로그인해 주세요");
+        }
+        return user;
+    }
+
+    /** 서블릿 주소 뒤에 붙은 부분을 나눈다. 없으면 빈 배열이다. */
+    protected static String[] path(HttpServletRequest request) {
+        String info = request.getPathInfo();
+        return info == null || "/".equals(info) ? new String[0] : info.substring(1).split("/", -1);
+    }
+
+    protected static ApiException notFound() {
+        return new ApiException(404, null, "없는 주소예요");
+    }
+
+    protected final ApiException itunesError(IOException e) {
+        log("iTunes 오류", e);
+        return new ApiException(502, null, "지금은 노래를 찾을 수 없어요. 잠시 뒤 다시 해 주세요");
     }
 
     protected final ApiException databaseError(SQLException e) {
