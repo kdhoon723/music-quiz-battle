@@ -9,6 +9,7 @@ import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.time.Duration;
+import java.util.List;
 import java.util.Map;
 
 import org.apache.tomcat.dbcp.dbcp2.BasicDataSource;
@@ -34,6 +35,8 @@ public final class Database {
         source.setUrl(url);
         source.setUsername(config.getOrDefault("DB_USER", ""));
         source.setPassword(config.getOrDefault("DB_PASSWORD", ""));
+        // MySQL 이 다른 시간대로 깔린 컴퓨터에서도 NOW() 가 화면과 같은 한국 시간이 되게 한다
+        source.setConnectionInitSqls(List.of("SET time_zone = '+09:00'"));
         source.setMaxTotal(10);
         source.setMaxWait(Duration.ofSeconds(5));
         source.setValidationQuery("SELECT 1");

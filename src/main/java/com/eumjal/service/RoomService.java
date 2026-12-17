@@ -79,7 +79,9 @@ public final class RoomService implements RoomServices {
     }
 
     public void open() {
-        if (Database.isConfigured()) {
+        // 운영과 DB 를 같이 쓰는 개발 서버가 운영에서 열려 있는 방까지 닫으면 안 된다
+        boolean sharedDatabase = "true".equals(System.getenv("EUMJAL_SHARED_DB"));
+        if (Database.isConfigured() && !sharedDatabase) {
             write("지난 방 닫기", roomDao::closeAll);
         }
         clock.scheduleWithFixedDelay(() -> rooms.values().forEach(room -> guard(room, room::sweep)), SWEEP_SECONDS,

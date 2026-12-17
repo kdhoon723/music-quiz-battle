@@ -9,6 +9,8 @@ export CATALINA_BASE="$PWD/.run/tomcat"
 export CATALINA_PID="$CATALINA_BASE/tomcat.pid"
 MVN="${MVN:-$HOME/.local/opt/maven/bin/mvn}"
 PORT=18490
+# 개발 서버는 운영과 DB 를 같이 쓴다. 켤 때 운영에서 열린 방을 닫힌 것으로 적지 않게 한다
+export EUMJAL_SHARED_DB=true
 
 stop() {
   if [ -f "$CATALINA_PID" ]; then
