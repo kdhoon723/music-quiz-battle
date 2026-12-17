@@ -1,0 +1,20 @@
+# 20241476-김도훈-(2026-12-17)
+# 빌드 산출물
+target/
+frontend/node_modules/
+frontend/.vite/
+*.tsbuildinfo
+
+# 로컬 실행 폴더(Tomcat CATALINA_BASE, 로그)
+.run/
+.playwright-mcp/
+__pycache__/
+
+# 접속 정보. 저장소에는 값이 빈 db.properties.example 만 둔다
+db.properties
+*.env
+
+# 개인 편집기 설정
+.idea/
+.vscode/
+.DS_Store

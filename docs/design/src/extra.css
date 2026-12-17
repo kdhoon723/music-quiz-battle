@@ -1,0 +1,144 @@
+/* 20241476-김도훈-(2026-12-17) */
+/* 추가 화면에서 새로 필요한 부품. 값은 sticker.css 의 변수와 규칙을 따른다. */
+:root{--grn-t:#0b7a4b;--red-t:#c8281c;--line:#e6e0d2}
+.wall{align-items:flex-start}
+.scr,.adm,.card-out,.kt{word-break:keep-all}
+.group{max-width:1240px;margin:56px auto 22px;display:flex;align-items:baseline;gap:14px}
+.group:first-of-type{margin-top:0}
+.group h2{font-family:"Do Hyeon";font-weight:400;font-size:30px}
+.group p{font-size:14px;color:#3d3a35}
+.av.ch{background-size:cover;background-position:center}
+.av.r{border-radius:50%}
+.scr p.lead{font-size:14px;line-height:1.5;color:#3d3a35;margin:6px 0 0}
+.link{font-weight:800;color:var(--blue);font-size:13.5px}
+.ctr{text-align:center}
+.push{margin-top:auto}
+.btn.red{background:var(--red);color:var(--ink)}
+.btn.small{padding:9px 12px;font-size:13.5px;box-shadow:3px 3px 0 var(--ink);border-radius:11px}
+.btn.off{background:#efe9db;color:#8a8478;border-color:#b9b2a2;box-shadow:none}
+/* 입력칸 */
+.field{margin-top:14px}
+.field label{display:flex;justify-content:space-between;font-size:13px;font-weight:800}
+.field label em{font-style:normal;font-weight:600;color:var(--mut);font-size:12px}
+.field .input{font-size:16px;padding:11px 12px;margin:5px 0 0}
+.field .input.ph{color:var(--mut);font-weight:600}
+.field .input.bad{background:#ffe3df;border-color:var(--red-t)}
+.msgline{font-size:12.5px;font-weight:700;margin-top:5px}
+.msgline.ok{color:var(--grn-t)}.msgline.err{color:var(--red-t)}
+/* 첫 화면 */
+.hero{font-family:"Do Hyeon";font-weight:400;font-size:38px;line-height:1.08;margin:18px 0 14px}
+.codein{display:flex;gap:8px;align-items:center;border:2.5px solid var(--ink);border-radius:16px;background:#fff;box-shadow:4px 4px 0 var(--ink);padding:8px 8px 8px 14px}
+.codein div{flex:1}.codein small{display:block;font-size:12px;font-weight:700;color:var(--mut)}
+.codein b{font-family:"Do Hyeon";font-weight:400;font-size:24px;letter-spacing:.18em;line-height:1.1}
+.two{display:grid;grid-template-columns:1.15fr 1fr;gap:12px;margin-top:14px}
+.door{border:2.5px solid var(--ink);border-radius:16px;box-shadow:4px 4px 0 var(--ink);padding:12px;background:#fff;display:flex;flex-direction:column;gap:3px;min-height:136px}
+.door.yellow{background:var(--yel)}
+.door b{font-family:"Do Hyeon";font-weight:400;font-size:22px;margin-top:auto}
+.door span.d{font-size:12.5px;font-weight:600;line-height:1.35}
+.hrow{display:flex;gap:12px;margin:0 -20px;padding:0 20px 8px;overflow:hidden}
+.hrow .sc{width:132px;flex:none}
+.hrow .sc b{font-size:13.5px}
+/* 세트 상세 */
+.setbig{display:flex;gap:14px;align-items:center;margin-top:2px}
+.setbig .mos{width:118px;height:118px;border-radius:14px;box-shadow:4px 4px 0 var(--ink)}
+.setbig h1{font-family:"Do Hyeon";font-weight:400;font-size:27px;line-height:1.08}
+.acts{display:flex;gap:8px;margin-top:14px}
+.acts span{flex:1;text-align:center;font-size:12.5px;font-weight:800;border:2px solid var(--ink);border-radius:11px;padding:8px 2px;background:#fff}
+.acts .on{background:var(--pink)}
+.bars{display:flex;height:26px;border:2px solid var(--ink);border-radius:9px;overflow:hidden;font-size:12px;font-weight:800}
+.bars i{font-style:normal;display:grid;place-items:center;border-right:2px solid var(--ink)}.bars i:last-child{border:0}
+.rank{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1.5px solid var(--line);font-size:14px}
+.rank .no{font-family:"Do Hyeon";font-size:20px;width:20px;text-align:center}
+.rank b{flex:1}.rank .pt{font-family:"Do Hyeon";font-size:17px}
+.rank.me{background:#fff4c2;margin:0 -8px;padding:7px 8px;border-radius:10px;border:0}
+/* 방 만들기 */
+.opt{margin-top:15px}
+.opt>b{display:block;font-size:13.5px;margin-bottom:7px}
+.seg{display:flex;gap:7px}
+.seg span{flex:1;text-align:center;border:2px solid var(--ink);border-radius:11px;padding:9px 2px;font-weight:800;font-size:13.5px;background:#fff;line-height:1.25}
+.seg span small{display:block;font-size:11.5px;font-weight:600;color:var(--mut)}
+.seg .on{background:var(--yel);box-shadow:2px 2px 0 var(--ink)}.seg .on small{color:var(--ink)}
+.tg{display:flex;align-items:center;justify-content:space-between;margin-top:16px;gap:12px}
+.tg div b{font-size:13.5px;display:block}.tg div span{font-size:12px;color:var(--mut);font-weight:600}
+.sw{width:50px;height:28px;border:2.5px solid var(--ink);border-radius:99px;background:var(--grn);position:relative;flex:none}
+.sw::after{content:"";position:absolute;width:19px;height:19px;border-radius:50%;background:#fff;border:2px solid var(--ink);right:2px;top:2px}
+.sw.no{background:#e2dccd}.sw.no::after{right:auto;left:2px}
+/* 봇 고르기 */
+.bot{display:flex;gap:11px;align-items:center;padding:10px 0;border-bottom:1.5px solid var(--line)}
+.bot .av{width:52px;height:52px;border-radius:14px;border-width:2.5px}
+.bot div{flex:1}.bot b{font-family:"Do Hyeon";font-weight:400;font-size:19px}
+.bot p{font-size:12.5px;line-height:1.4;color:#3d3a35}
+.bot .plus{border:2.5px solid var(--ink);border-radius:11px;width:54px;text-align:center;font-size:13px;font-weight:800;padding:7px 0;background:#fff;box-shadow:2px 2px 0 var(--ink)}
+.bot.in .plus{background:var(--ink);color:#fff;box-shadow:none}
+/* 라운드 변형 */
+.mini-stage{display:flex;align-items:center;gap:14px;margin-top:2px}
+.mini-stage .ring{width:104px;height:104px;padding:6px;flex:none}
+.mini-stage .mystery{width:78px;height:78px;border-radius:14px;border-width:2.5px;box-shadow:3px 3px 0 var(--ink)}
+.mini-stage .qm{font-size:46px;-webkit-text-stroke:2px var(--ink);text-shadow:2px 2px 0 var(--ink)}
+.mini-stage .steps{margin:0;gap:5px}.mini-stage .steps span{font-size:15px;padding:1px 10px}
+.mini-stage .t{font-family:"Do Hyeon";font-size:30px;line-height:1;margin-bottom:8px}
+.kbd{position:absolute;left:0;right:0;bottom:0;height:246px;background:#d3d0c8;border-top:2px solid #bdb9ae;display:grid;place-items:center;color:#716c62;font-weight:700;font-size:13px}
+.s-kbd{padding-bottom:258px}
+.quiz4{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.quiz4 span{border:2.5px solid var(--ink);border-radius:14px;background:#fff;box-shadow:4px 4px 0 var(--ink);min-height:62px;display:grid;place-items:center;text-align:center;font-weight:800;font-size:15px;padding:6px;line-height:1.25}
+.quiz4 .x{background:#efe9db;box-shadow:none;border-color:#b9b2a2;color:#716c62;text-decoration:line-through;text-decoration-color:var(--red)}
+.tries{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin-top:8px}
+.gave{font-size:13px;font-weight:800;text-align:center;margin:auto 0 12px;text-decoration:underline;text-underline-offset:3px}
+/* 혼자 결과 */
+.score{font-family:"Do Hyeon";font-size:64px;line-height:1;text-align:center;margin-top:12px}
+.stat3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.stat3 div{background:var(--soft);border-radius:12px;padding:10px 4px;text-align:center}
+.stat3 b{display:block;font-family:"Do Hyeon";font-weight:400;font-size:24px;line-height:1.1}
+.stat3 span{font-size:12px;font-weight:700;color:var(--mut)}
+/* 곡 줄 */
+.songrow{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1.5px solid var(--line)}
+.songrow>img{width:46px;height:46px;border:2px solid var(--ink);border-radius:9px;flex:none}
+.songrow div{flex:1;min-width:0}
+.songrow b{font-size:14.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.songrow div span{font-size:12px;color:var(--mut);font-weight:600}
+.songrow .warn{color:var(--red-t);font-weight:800}
+.pill{border:2px solid var(--ink);border-radius:99px;font-size:12.5px;font-weight:800;padding:5px 11px;background:#fff;white-space:nowrap}
+.pill.y{background:var(--yel)}.pill.k{background:var(--ink);color:#fff}
+.drag{color:#9c968a;font-size:16px}
+/* 구간 */
+.wave{position:relative;height:74px;display:flex;align-items:center;gap:2px;margin:10px 0 4px}
+.wave i{flex:1;background:#cfc8b8;border-radius:2px}
+.wave i.on{background:var(--red)}
+.wave .knob{position:absolute;top:-4px;bottom:-4px;width:46px;border:2.5px solid var(--ink);border-radius:10px;background:rgba(255,212,59,.35);box-shadow:3px 3px 0 var(--ink)}
+.ticks{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);font-weight:700}
+.alias{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
+.alias span{font-size:13px;font-weight:700;border:2px solid var(--ink);border-radius:9px;padding:5px 9px;background:#fff}
+.alias span.a{border-style:dashed}
+/* 전적 */
+.prof{display:flex;align-items:center;gap:14px;margin-top:6px}
+.prof h1{font-family:"Do Hyeon";font-weight:400;font-size:28px;line-height:1.1}
+.skill{border:2.5px solid var(--ink);border-radius:16px;background:var(--blue);color:#fff;box-shadow:4px 4px 0 var(--ink);padding:12px 14px;margin-top:14px;display:flex;align-items:flex-end;gap:12px}
+.skill b{font-family:"Do Hyeon";font-weight:400;font-size:36px;line-height:1;display:block}
+.skill small{font-size:12px;font-weight:700}
+.skill svg{flex:1;height:48px}
+.hist{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1.5px solid var(--line);font-size:13px}
+.hist .mos{width:42px;height:42px;border-radius:8px;border-width:2px}
+.hist div{flex:1;min-width:0}.hist div b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hist div span{font-size:12px;color:var(--mut);font-weight:600}
+.hist .rk{font-family:"Do Hyeon";font-size:19px;text-align:right;line-height:1.1}
+.hist .rk small{display:block;font-family:Pretendard;font-size:12px;font-weight:700;color:var(--mut)}
+/* 안내 */
+.veil{position:absolute;inset:0;background:rgba(17,17,17,.45);display:grid;place-items:center;padding:24px}
+.dlg{background:var(--paper);border:3px solid var(--ink);border-radius:22px;padding:22px 20px 20px;text-align:center;box-shadow:6px 6px 0 var(--ink);width:100%;display:flex;flex-direction:column;align-items:center;gap:8px}
+.dlg h2{font-family:"Do Hyeon";font-weight:400;font-size:26px;margin-top:6px}
+.dlg p{font-size:14px;line-height:1.5;color:#3d3a35}
+.dlg .btn{width:100%;margin-top:8px}
+/* 공유물 */
+.card-out{width:360px;border:3px solid var(--ink);border-radius:26px;background:var(--yel);padding:24px 22px;box-shadow:8px 8px 0 var(--ink)}
+.card-out .top{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:13px}
+.card-out h2{font-family:"Do Hyeon";font-weight:400;font-size:34px;line-height:1.08;margin:16px 0 4px}
+.card-out .in{background:var(--paper);border:2.5px solid var(--ink);border-radius:18px;padding:6px 14px;margin-top:16px}
+.card-out .best{display:flex;align-items:center;gap:12px;margin-top:14px;font-size:13.5px;font-weight:700;line-height:1.4}
+.card-out .best img{width:62px;height:62px;border:2.5px solid var(--ink);border-radius:12px}
+.card-out .url{margin-top:16px;font-weight:800;font-size:13px;text-align:center}
+.kt{width:360px;background:#b9cbd8;border:3px solid var(--ink);border-radius:26px;padding:22px 18px;box-shadow:8px 8px 0 var(--ink)}
+.kt .og{background:#fff;border-radius:14px;overflow:hidden;width:270px;margin-left:auto}
+.kt .ogi{height:141px;background:var(--yel);border-bottom:1px solid #ddd;position:relative;display:flex;align-items:center;gap:12px;padding:0 14px}
+.kt .ogi .mos{width:92px;height:92px}
+.kt .ogi b{font-family:"Do Hyeon";font-weight:400;font-size:23px;line-height:1.1}
+.kt .ogt{padding:11px 13px 13px;font-size:13.5px;line-height:1.45}.kt .ogt b{display:block;font-size:14.5px}.kt .ogt span{color:#777;font-size:12px}
