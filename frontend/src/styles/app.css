@@ -146,6 +146,79 @@ input::placeholder{color:#8a8478}
 .pc{display:block}
 .row2.end{padding-top:12px}
 
+/* 계정 */
+.face{display:flex;justify-content:center;margin:26px 0 6px}
+.field input.input{margin-bottom:0}
+.field input.input.bad{border-color:var(--red-t)}
+.msgline:empty{display:none}
+.signup{margin:18px 0}
+.ctr .link,.sec .link{display:inline-block;padding:8px 4px;margin:-8px 0}
+.fill{flex:1;display:flex;flex-direction:column}
+.fill .push{margin-top:auto}
+.fill::after{content:"";height:4px}
+.brandrow .pill{min-height:36px;display:inline-flex;align-items:center}
+.mine{display:flex;align-items:center;gap:8px;min-height:44px;font-weight:800;font-size:14px}
+div.push{padding-top:18px}
+
+/* 세트 */
+.ibar.search{margin-bottom:12px}
+input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none}
+.ibar input{padding-left:8px}
+.none{padding:32px 0}
+.sc{min-width:0;width:100%}
+.sc>b{display:block;overflow-wrap:anywhere}
+.sc:disabled{opacity:.5}
+a.mk{margin-top:auto;min-height:60px;justify-content:center}
+.sgrid{margin-bottom:20px}
+.setbig>div{min-width:0;flex:1}
+.setbig h1{overflow-wrap:anywhere}
+.setbig .by{margin-top:8px}.setbig .by.mut{margin-top:4px;color:var(--mut)}
+.chips.left{justify-content:flex-start;margin-top:12px}
+.acts>*{flex:1;min-height:44px;display:grid;place-items:center;font-size:13.5px;font-weight:800;border:2px solid var(--ink);border-radius:11px;background:#fff}
+.btn.red{background:var(--red);color:var(--ink)}
+
+/* 세트 만들기 */
+.topbar .sm{margin-left:auto}
+.setbig.editing .mos{width:84px;height:84px;flex:none}
+.setbig.editing .input{font-size:17px;margin:0 0 4px}
+.mos:empty{background:var(--soft)}
+/* 네모가 아닌 표지가 섞여도 칸 크기를 같게 둔다 */
+.mos{grid-template-rows:repeat(2,minmax(0,1fr));grid-template-columns:repeat(2,minmax(0,1fr))}
+.mos img,.songrow img{object-fit:cover}
+.mos img{width:100%;height:100%;min-height:0}
+textarea.input{font:inherit;font-size:16px;width:100%;resize:none;outline:0;margin:12px 0 0;min-height:64px;line-height:1.4}
+textarea.input:focus{border-color:var(--blue)}
+textarea::placeholder{color:#8a8478;font-weight:600}
+.alias{margin:12px 0 0}
+.alias button,.alias input{font-size:14px;font-weight:700;border:2px solid var(--ink);border-radius:9px;padding:5px 10px;background:#fff;min-height:40px;max-width:100%;overflow-wrap:anywhere}
+.alias span{min-height:40px;display:inline-flex;align-items:center;background:var(--soft)}
+.alias input{border-style:dashed;width:124px;font-size:16px;outline:0}
+.alias input:focus{border-style:solid;border-color:var(--blue)}
+.songrow{background:var(--paper)}
+.songrow .pill{min-height:40px}
+.songrow .drag{display:grid;place-items:center;width:36px;min-height:46px;margin:0 -6px 0 -8px;touch-action:none;cursor:grab;color:#716c62}
+.dragging{user-select:none}
+.dragging .songrow{transition:transform .12s}
+.dragging .held{position:relative;z-index:2;transition:none;border:2px solid var(--ink);border-radius:12px;box-shadow:4px 4px 0 var(--ink)}
+.addbot.find{justify-content:center;margin:14px 0 4px}
+.addbot:disabled{opacity:.5}
+.cover{position:relative;flex:none;display:block;width:46px;height:46px;border:2px solid var(--ink);border-radius:9px;overflow:hidden}
+.cover img{width:100%;height:100%}
+.cover svg{position:absolute;inset:0;margin:auto;filter:drop-shadow(0 0 2px #000)}
+.fine.left{text-align:left;margin:10px 0 4px}
+.tip{font-size:13px;line-height:1.55;border:2.5px dashed var(--ink);border-radius:14px;padding:12px 14px;margin:16px 0}
+.stick{position:sticky;bottom:0;margin:auto -20px 0;padding:0 20px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--paper) 14px)}
+.scr:has(>.stick){padding-bottom:0}
+.wave{container-type:inline-size;margin-bottom:12px}
+.wave .knob{width:13.333cqw;pointer-events:none;background:rgba(255,212,59,.3)}
+/* 손잡이 너비가 4초만큼이라야 누른 자리와 노란 칸이 꼭 맞는다 */
+.wave input{position:absolute;inset:-6px 0;width:100%;height:calc(100% + 12px);opacity:0;cursor:ew-resize;margin:0;-webkit-appearance:none;appearance:none;touch-action:pan-y}
+.wave input::-webkit-slider-thumb{-webkit-appearance:none;width:13.333cqw;height:86px}
+.wave input::-moz-range-thumb{width:13.333cqw;height:86px;border:0}
+.wave:has(input:focus-visible) .knob{outline:3px solid var(--blue);outline-offset:2px}
+.seg.listen3{margin-top:12px}
+.sheet .row2{margin-top:18px}
+
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
 }

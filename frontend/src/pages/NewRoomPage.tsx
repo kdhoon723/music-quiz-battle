@@ -1,9 +1,9 @@
 //20241476-김도훈-(2026-12-17)
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { ApiError, createRoom, getBots, getSets, type BotCard, type SetCard } from "../api/client";
+import { ApiError, createRoom, getBots, getSets, type BotCard, type PickedSet } from "../api/client";
 import { BotSheet } from "../components/BotSheet";
-import { Avatar, Icon, Mosaic } from "../components/parts";
+import { Avatar, Mosaic, TopBar } from "../components/parts";
 import { ProfileForm, shownNickname } from "../components/ProfileForm";
 import { SetSheet } from "../components/SetSheet";
 import { SettingsForm } from "../components/SettingsForm";
@@ -14,9 +14,9 @@ import { loadProfile, saveProfile, saveSeat } from "../game/storage";
 const LEVELS = { EASY: "쉬움", NORMAL: "보통", HARD: "어려움" } as const;
 
 export function NewRoomPage() {
-  const chosen = (useLocation().state as { set?: SetCard } | null)?.set;
+  const chosen = (useLocation().state as { set?: PickedSet } | null)?.set;
   const navigate = useNavigate();
-  const [set, setSet] = useState<SetCard | null>(chosen ?? null);
+  const [set, setSet] = useState<PickedSet | null>(chosen ?? null);
   const [settings, setSettings] = useState(DEFAULT_SETTINGS);
   const [botIds, setBotIds] = useState<number[]>([]);
   const [bots, setBots] = useState<BotCard[]>([]);
@@ -49,10 +49,7 @@ export function NewRoomPage() {
 
   return (
     <main className="scr">
-      <div className="topbar">
-        <button type="button" className="back" aria-label="뒤로" onClick={() => navigate("/")}><Icon name="back" /></button>
-        <b>방 만들기</b>
-      </div>
+      <TopBar title="방 만들기" onBack={() => navigate(-1)} />
       {set && (
         <div className="setcard">
           <Mosaic covers={set.covers} />

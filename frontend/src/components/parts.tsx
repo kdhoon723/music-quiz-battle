@@ -1,5 +1,5 @@
 //20241476-김도훈-(2026-12-17)
-import { useEffect, type ReactNode } from "react";
+import { useEffect, type InputHTMLAttributes, type ReactNode } from "react";
 import { characterOf, type CharacterCode } from "../game/characters";
 
 /** 여러 화면이 함께 쓰는 작은 부품. 모양은 styles/sticker.css 에 있다. */
@@ -32,6 +32,10 @@ const ICONS = {
   crown: "M4 17V7.5l4.5 4L12 5l3.5 6.5 4.500-4V17z",
   send: "M12 19V5.500M6 11l6-6 6 6",
   back: "M15 5l-7 7 7 7",
+  search: "M10.500 4.500a6 6 0 1 0 0 12 6 6 0 0 0 0-12zM15 15l5 5",
+  drag: "M5 8h14M5 12h14M5 16h14",
+  play: "M8 5.500v13l10.500-6.500z",
+  stop: "M7 7h10v10H7z",
 } as const;
 
 export function Icon({ name, size = 22, fill = "none" }: { name: keyof typeof ICONS; size?: number; fill?: string }) {
@@ -39,6 +43,27 @@ export function Icon({ name, size = 22, fill = "none" }: { name: keyof typeof IC
     <svg width={size} height={size} viewBox="0 0 24 24" fill={fill} stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d={ICONS[name]} />
     </svg>
+  );
+}
+
+export function TopBar({ title, onBack, children }: { title: string; onBack: () => void; children?: ReactNode }) {
+  return (
+    <div className="topbar">
+      <button type="button" className="back" aria-label="뒤로" onClick={onBack}><Icon name="back" /></button>
+      <b>{title}</b>
+      {children}
+    </div>
+  );
+}
+
+/** 이름, 입력칸, 그 칸의 안내나 잘못된 까닭. */
+export function Field({ id, label, hint, error, ok, ...input }: { id: string; label: string; hint?: string; error?: string | null; ok?: string | null } & InputHTMLAttributes<HTMLInputElement>) {
+  return (
+    <div className="field">
+      <label htmlFor={id}>{label}{hint && <em>{hint}</em>}</label>
+      <input id={id} className={`input ${error ? "bad" : ""}`} aria-invalid={Boolean(error)} aria-describedby={`${id}-note`} {...input} />
+      <p id={`${id}-note`} className={`msgline ${error ? "err" : "ok"}`} role="status">{error ?? ok}</p>
+    </div>
   );
 }
 

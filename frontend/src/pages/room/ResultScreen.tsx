@@ -1,29 +1,20 @@
 //20241476-김도훈-(2026-12-17)
-import { useState } from "react";
-import { APP_ROOT } from "../../api/client";
 import { Avatar, formatScore, Icon } from "../../components/parts";
 import type { Finished, Ranking } from "../../game/messages";
 import type { RoomControls } from "../../game/useRoom";
+import { useShare } from "../../share";
 
 /** 06 최종 결과 */
 export function ResultScreen({ room, onLeave }: { room: RoomControls; onLeave: () => void }) {
   const { view, again } = room;
-  const [copied, setCopied] = useState(false);
+  const { copied, share } = useShare();
   const { ranking, championId, bestMoment, songs } = view.finished as Finished;
   const mine = ranking.find((row) => row.playerId === view.myId);
   const champion = ranking.find((row) => row.playerId === championId);
   const [first, second, third, ...rest] = ranking;
   const playAgain = view.room?.phase === "LOBBY";
 
-  const share = async () => {
-    const text = `음잘알 ${mine ? `${mine.rank}등, ${songs.length}곡 중 ${mine.correctCount}곡 맞혔어!` : "한 판 했어!"} 너도 1초 듣고 맞혀 봐`;
-    const url = `${location.origin}${APP_ROOT}/`;
-    if (navigator.share) {
-      await navigator.share({ title: "음잘알", text, url }).catch(() => undefined);
-      return;
-    }
-    await navigator.clipboard.writeText(`${text}\n${url}`).then(() => setCopied(true), () => undefined);
-  };
+  const text = `음잘알 ${mine ? `${mine.rank}등, ${songs.length}곡 중 ${mine.correctCount}곡 맞혔어!` : "한 판 했어!"} 너도 1초 듣고 맞혀 봐`;
 
   return (
     <main className="scr">
@@ -48,7 +39,7 @@ export function ResultScreen({ room, onLeave }: { room: RoomControls; onLeave: (
             <b>{mine.correctCount} / {songs.length}곡</b>
             <span>{mine.correctCount > 0 ? `평균 ${(mine.averageMs / 1000).toFixed(1)}초 · 1초 정답 ${mine.firstStageCount}번` : "다음 판엔 꼭 맞혀요"}</span>
           </div>
-          <button type="button" className="sharebtn" onClick={share}>{copied ? "복사했어요" : "결과 보내기"}</button>
+          <button type="button" className="sharebtn" onClick={() => share(text, "/")}>{copied ? "복사했어요" : "결과 보내기"}</button>
         </div>
       )}
       {bestMoment && (

@@ -19,7 +19,10 @@ export function EntryScreen({ code, join }: { code: string; join: (request: Join
   const [profile, setProfile] = useState(loadProfile);
   const [seat] = useState(() => loadSeat(code, "browser"));
 
+  const gone = error?.status === 404;
+
   useEffect(() => {
+    if (gone) return;
     const load = () =>
       getRoom(code).then(
         (found) => {
@@ -31,7 +34,7 @@ export function EntryScreen({ code, join }: { code: string; join: (request: Join
     void load();
     const timer = window.setInterval(load, REFRESH_MS);
     return () => window.clearInterval(timer);
-  }, [code]);
+  }, [code, gone]);
 
   // 고른 캐릭터를 그 사이에 다른 사람이 쓰면 남은 것으로 바꿔 준다
   const used = room?.players.map((player) => player.characterCode) ?? [];
@@ -41,7 +44,7 @@ export function EntryScreen({ code, join }: { code: string; join: (request: Join
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [clash]);
 
-  if (error?.status === 404) return <NoRoom code={code} />;
+  if (gone) return <NoRoom code={code} />;
   if (!room) return <main className="scr center"><p className="lead">{error?.message ?? "방을 찾는 중…"}</p></main>;
 
   const people = room.players.filter((player) => !player.bot);

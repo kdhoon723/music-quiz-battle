@@ -1,6 +1,5 @@
 //20241476-김도훈-(2026-12-17)
 import { useState } from "react";
-import { APP_ROOT } from "../../api/client";
 import { BotSheet } from "../../components/BotSheet";
 import { CharacterSheet } from "../../components/CharacterSheet";
 import { Avatar, Dialog, Icon, Mosaic, Sheet } from "../../components/parts";
@@ -10,6 +9,7 @@ import type { CharacterCode } from "../../game/characters";
 import type { Player, RoomSettings, RoomState } from "../../game/messages";
 import { sound } from "../../game/sound";
 import type { RoomControls } from "../../game/useRoom";
+import { useShare } from "../../share";
 
 const LEVELS = { EASY: "쉬움", NORMAL: "보통", HARD: "어려움" } as const;
 
@@ -17,7 +17,7 @@ const LEVELS = { EASY: "쉬움", NORMAL: "보통", HARD: "어려움" } as const;
 export function LobbyScreen({ room, onLeave }: { room: RoomControls; onLeave: () => void }) {
   const { view, send } = room;
   const [sheet, setSheet] = useState<"set" | "bot" | "settings" | "character" | null>(null);
-  const [copied, setCopied] = useState(false);
+  const { copied, share } = useShare();
   const [asking, setAsking] = useState(false);
   const state = view.room as RoomState;
   const { settings, players } = state;
@@ -28,15 +28,6 @@ export function LobbyScreen({ room, onLeave }: { room: RoomControls; onLeave: ()
   const songCount = Math.min(settings.songCount, state.set.songCount);
   const close = () => setSheet(null);
 
-  const share = async () => {
-    const url = `${location.origin}${APP_ROOT}/r/${state.code}`;
-    if (navigator.share) {
-      await navigator.share({ title: "음잘알", text: `1초 듣고 노래 맞히기! 방 코드 ${state.code}`, url }).catch(() => undefined);
-      return;
-    }
-    await navigator.clipboard.writeText(url).then(() => setCopied(true), () => window.prompt("이 주소를 복사해 보내 주세요", url));
-    window.setTimeout(() => setCopied(false), 2_000);
-  };
   const changeSettings = (next: RoomSettings) => send({ type: "SETTINGS", settings: next });
   const start = () => (unready.length > 0 ? setAsking(true) : send({ type: "START", force: false }));
 
@@ -46,7 +37,7 @@ export function LobbyScreen({ room, onLeave }: { room: RoomControls; onLeave: ()
         <button type="button" className="back" aria-label="방 나가기" onClick={onLeave}><Icon name="back" /></button>
         <b>대기실</b>
         <span className="code">{state.code}</span>
-        <button type="button" className="share" onClick={share}>{copied ? "복사했어요" : "링크 보내기"}</button>
+        <button type="button" className="share" onClick={() => share(`1초 듣고 노래 맞히기! 방 코드 ${state.code}`, `/r/${state.code}`)}>{copied ? "복사했어요" : "링크 보내기"}</button>
       </div>
       <div className="setcard">
         <Mosaic covers={state.set.covers} />

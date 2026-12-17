@@ -7,7 +7,7 @@ export const APP_ROOT = document.querySelector<HTMLMetaElement>('meta[name="app-
 
 /** 서버가 거절한 까닭. message 는 그대로 화면에 보여 준다. */
 export class ApiError extends Error {
-  constructor(readonly status: number, message: string) {
+  constructor(readonly status: number, message: string, readonly field: string | null = null) {
     super(message);
   }
 }
@@ -19,12 +19,17 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   } catch {
     throw new ApiError(0, "인터넷 연결을 확인해 주세요");
   }
-  const body = (await response.json().catch(() => null)) as (T & { message?: string }) | null;
+  if (response.status === 204) return undefined as T;
+  const body = (await response.json().catch(() => null)) as (T & { message?: string; field?: string }) | null;
   if (!response.ok || body === null) {
-    throw new ApiError(response.status, body?.message ?? "서버가 잠깐 쉬고 있어요. 다시 해 주세요");
+    throw new ApiError(response.status, body?.message ?? "서버가 잠깐 쉬고 있어요. 다시 해 주세요", body?.field ?? null);
   }
   return body;
 }
+
+const send = <T>(method: "POST" | "PUT", path: string, body: unknown) =>
+  // keepalive 는 저장하는 도중에 창을 닫아도 끝까지 보내게 한다
+  request<T>(path, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), keepalive: true });
 
 export interface RoomPreview {
   code: string;
@@ -44,10 +49,14 @@ export interface SetCard {
   title: string;
   ownerNickname: string;
   ownerCharacter: CharacterCode;
+  isPublic: boolean;
   songCount: number;
   playCount: number;
   covers: string[];
 }
+
+/** 방을 만들 때 필요한 만큼의 세트. */
+export type PickedSet = Pick<SetCard, "code" | "title" | "songCount" | "covers">;
 
 export interface BotCard {
   id: number;
@@ -66,10 +75,78 @@ export interface NewRoom {
 
 export const getRoom = (code: string) => request<RoomPreview>(`/rooms/${encodeURIComponent(code)}`);
 export const getBots = async () => (await request<{ bots: BotCard[] }>("/bots")).bots;
-export const getSets = async (tab: "popular" | "recent") => (await request<{ sets: SetCard[] }>(`/sets?tab=${tab}`)).sets;
-export const createRoom = (room: NewRoom) =>
-  request<{ code: string; token: string }>("/rooms", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(room),
-  });
+export const createRoom = (room: NewRoom) => send<{ code: string; token: string }>("POST", "/rooms", room);
+
+export interface User {
+  loginId: string;
+  nickname: string;
+  characterCode: CharacterCode;
+  skillScore: number;
+}
+
+interface Me {
+  user?: User | null;
+}
+
+export const getMe = async () => (await request<Me>("/auth/me")).user ?? null;
+export const login = async (loginId: string, password: string) => (await send<Me>("POST", "/auth/login", { loginId, password })).user as User;
+export const signup = async (form: { loginId: string; password: string; nickname: string; characterCode: CharacterCode }) => (await send<Me>("POST", "/auth/signup", form)).user as User;
+export const logout = () => send<Me>("POST", "/auth/logout", {});
+export const isIdAvailable = async (loginId: string) => (await request<{ available: boolean }>(`/auth/available?loginId=${encodeURIComponent(loginId)}`)).available;
+
+export type SetTab = "popular" | "recent" | "mine";
+export type Difficulty = "EASY" | "NORMAL" | "HARD";
+/** 목록은 한 번에 이만큼 온다. */
+export const SET_PAGE = 20;
+/** 이만큼은 있어야 방을 열 수 있다. */
+export const MIN_SONGS = 5;
+export const MAX_SONGS = 100;
+
+export interface SetDetail {
+  card: SetCard;
+  description: string;
+  tags: string[];
+  mine: boolean;
+  playable: boolean;
+  difficulty: Record<Difficulty, number>;
+}
+
+export interface FoundSong {
+  trackId: number;
+  title: string;
+  artist: string;
+  releaseYear?: number;
+  artworkUrl: string;
+  previewUrl: string;
+}
+
+/** commonAliases 는 모든 세트에서 쓰는 정답이라 지울 수 없고, aliases 는 이 세트에만 넣은 정답이다. */
+export interface DraftItem extends FoundSong {
+  active: boolean;
+  startMs: number;
+  commonAliases: string[];
+  aliases: string[];
+}
+
+export interface SetContents {
+  title: string;
+  description: string;
+  isPublic: boolean;
+  tags: string[];
+  items: DraftItem[];
+}
+
+export interface SetDraft extends SetContents {
+  code: string;
+}
+
+export const getSets = async (tab: SetTab, query = "", page = 0) => (await request<{ sets: SetCard[] }>(`/sets?${new URLSearchParams({ tab, q: query, page: String(page) })}`)).sets;
+export const getSet = (code: string) => request<SetDetail>(`/sets/${encodeURIComponent(code)}`);
+export const getDraft = (code: string) => request<SetDraft>(`/sets/${encodeURIComponent(code)}/edit`);
+export const deleteSet = (code: string) => request<void>(`/sets/${encodeURIComponent(code)}`, { method: "DELETE" });
+export const searchSongs = async (query: string) => (await request<{ songs: FoundSong[] }>(`/songs?q=${encodeURIComponent(query)}`)).songs;
+
+export function saveSet(code: string | null, set: SetContents): Promise<SetDraft> {
+  const form = { ...set, items: set.items.map(({ trackId, startMs, aliases }) => ({ trackId, startMs, aliases })) };
+  return code === null ? send("POST", "/sets", form) : send("PUT", `/sets/${encodeURIComponent(code)}`, form);
+}

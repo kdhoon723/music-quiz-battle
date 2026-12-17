@@ -27,7 +27,7 @@ eumjal/
 │   └─ app/                          React 빌드 결과. 직접 고치지 않는다
 ├─ src/test/java/
 └─ frontend/                         React + TypeScript + Vite
-    └─ src/{pages,components,game,api,styles,assets}/
+    └─ src/{pages,components,game,sets,api,styles,assets}/
 ```
 
 ## 이렇게 나눈 이유
@@ -42,6 +42,8 @@ eumjal/
 - **방 안에서는 주소가 바뀌지 않는다.** `useRoom`이 서버 메시지를 모아 방 모습 하나로 만들고, `RoomPage`가 그 모습에 맞는 화면(대기실, 듣고 맞히기, 정답 공개, 결과)을 고른다. 새로고침해도 서버가 마지막 상태를 다시 보내 주어 같은 화면으로 돌아온다.
 - **자리는 탭마다 따로 기억한다.** 탭의 `sessionStorage`에 있는 자리로는 바로 돌아가고, 탭을 닫았다가 다시 들어오면 `localStorage`를 보고 "돌아가기" 버튼을 보여 준다. 그래서 한 컴퓨터에서 탭 두 개로 두 사람이 될 수 있다.
 - **소리는 Web Audio로 예약해 튼다.** 노래를 미리 다 받아 풀어 두고, 서버 시각을 내 시계로 바꿔 그 순간에 정확히 1초만 튼다. 브라우저는 사람이 한 번 누르기 전에는 소리를 막으므로 입장하기 버튼이 소리를 켠다. 막혀 있으면 위에 켜기 버튼이 나온다.
+- **세트는 고치면 저절로 저장된다.** `useSetDraft`가 0.7초 뒤 세트 전체를 보낸다. 저장은 한 번에 하나만 보내고, 보내는 사이에 고친 것은 끝난 뒤 이어서 보낸다. 화면을 떠날 때는 기다리지 않고 바로 보낸다.
+- **로그인은 7일 동안 이어진다.** 서버 세션을 쓰고, 쿠키는 JavaScript가 읽을 수 없다.
 
 화면을 고치려면 `frontend/`에서 `npm install` 뒤 `npm run dev`로 보고(서버도 켜 둔다), 끝나면 `npm run build`로 결과를 `src/main/webapp/app/`에 넣는다. 화면 테스트는 `npm test`다.
 
@@ -73,9 +75,9 @@ journalctl --user -u eumjal -f                              기록
 
 | 주소 | 하는 일 |
 |---|---|
-| `GET /`, `/rooms/new`, `/r/{코드}` | React 화면. 방 링크는 카톡 미리보기에 부른 사람과 세트 이름을 보여 준다 |
+| `GET /`, `/rooms/new`, `/r/{코드}`, `/login`, `/signup`, `/sets`, `/sets/{코드}`, `/sets/{코드}/edit` | React 화면. 방과 세트 링크는 카톡 미리보기에 이름과 표지를 보여 준다. 새 세트는 `/sets/new/edit`에서 시작하고 처음 저장될 때 코드가 생긴다 |
 | `GET /api/health` | 서버와 DB 상태 |
-| `POST /api/auth/signup`, `/login`, `/logout`, `GET /api/auth/me` | 회원가입, 로그인, 로그아웃, 내 정보 |
+| `POST /api/auth/signup`, `/login`, `/logout`, `GET /api/auth/me`, `/available?loginId=` | 회원가입(한 주소에서 1시간에 20번), 로그인(10분에 30번), 로그아웃, 내 정보, 아이디 중복 확인 |
 | `GET /api/songs?q=` | 곡 찾기(회원). 이미 가진 곡을 먼저, 그다음 iTunes 결과 |
 | `GET /api/sets?tab=popular·recent·mine&q=&page=`, `POST /api/sets` | 세트 목록, 만들기(회원) |
 | `GET·PUT·DELETE /api/sets/{코드}`, `GET /api/sets/{코드}/edit` | 세트 상세(담긴 제목은 보내지 않음), 저장, 지우기, 만든 사람만 보는 내용 |

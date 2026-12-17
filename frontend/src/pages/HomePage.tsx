@@ -1,11 +1,12 @@
 //20241476-김도훈-(2026-12-17)
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ApiError, createRoom, getSets, type SetCard } from "../api/client";
+import { useAccount } from "../account";
+import { ApiError, createRoom, getSets, logout, type SetCard } from "../api/client";
 import { CodeForm } from "../components/CodeForm";
-import { Avatar, Logo, Mosaic } from "../components/parts";
+import { Avatar, Logo, Mosaic, Sheet } from "../components/parts";
 import { shownNickname } from "../components/ProfileForm";
-import { SET_COLORS } from "../components/SetSheet";
+import { setColor } from "../components/SetBrowser";
 import { DEFAULT_SETTINGS } from "../game/messages";
 import { sound } from "../game/sound";
 import { loadProfile, saveProfile, saveSeat } from "../game/storage";
@@ -16,6 +17,8 @@ export function HomePage() {
   const [sets, setSets] = useState<SetCard[]>([]);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const [opened, setOpened] = useState(false);
+  const { me, leave } = useAccount();
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -42,7 +45,11 @@ export function HomePage() {
 
   return (
     <main className="scr">
-      <div className="brandrow"><Logo /></div>
+      <div className="brandrow sp">
+        <Logo />
+        {me && <button type="button" className="mine" aria-label="내 계정" onClick={() => setOpened(true)}><Avatar code={me.characterCode} size="s" />{me.nickname}</button>}
+        {me === null && <Link to="/login" className="pill">로그인</Link>}
+      </div>
       <h1 className="hero">1초 듣고<br />맞혀 봐</h1>
       <CodeForm label="친구가 준 방 코드" />
       <button type="button" className="door yellow quick" disabled={busy || sets.length === 0} onClick={playWithBots}>
@@ -51,16 +58,23 @@ export function HomePage() {
         <span className="d">친구 없어도 바로 시작</span>
       </button>
       {message && <p className="msgline err" role="alert">{message}</p>}
-      <div className="sec"><b>지금 많이 하는 세트</b></div>
+      <div className="sec"><b>지금 많이 하는 세트</b><Link to="/sets" className="link">모두 보기</Link></div>
       <div className="hrow">
         {sets.map((set, index) => (
-          <Link key={set.code} to="/rooms/new" state={{ set }} className={`sc ${SET_COLORS[index % SET_COLORS.length]}`}>
+          <Link key={set.code} to="/rooms/new" state={{ set }} className={`sc ${setColor(index)}`}>
             <Mosaic covers={set.covers} big />
             <b>{set.title}</b>
           </Link>
         ))}
       </div>
       <Link to="/rooms/new" className="btn blue push">방 만들기</Link>
+      {me && opened && (
+        <Sheet title={me.nickname} sub={`@${me.loginId}`} onClose={() => setOpened(false)}>
+          <Link to="/sets?tab=mine" className="btn yellow wide">내 세트</Link>
+          <Link to="/sets/new/edit" className="btn ghost wide">내 세트 만들기</Link>
+          <button type="button" className="btn ghost wide" onClick={() => logout().then(() => { leave(); setOpened(false); }, (error: ApiError) => { setMessage(error.message); setOpened(false); })}>로그아웃</button>
+        </Sheet>
+      )}
     </main>
   );
 }
