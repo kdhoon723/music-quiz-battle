@@ -1,8 +1,11 @@
 //20241476-김도훈-(2026-12-17)
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { deleteSet, getSet, MIN_SONGS, type ApiError, type Difficulty, type SetDetail } from "../api/client";
+import { useAccount } from "../account";
+import { copySet, deleteSet, getRanking, getSet, likeSet, MIN_SONGS, type ApiError, type Difficulty, type SetDetail, type RankRow, type SoloRanking } from "../api/client";
 import { Avatar, Dialog, formatScore, Mosaic, TopBar } from "../components/parts";
+import { ReportSheet } from "../components/ReportSheet";
+import { sound } from "../game/sound";
 import { useShare } from "../share";
 
 const LEVELS: [Difficulty, string, string][] = [["EASY", "쉬움", "#8fe3bd"], ["NORMAL", "보통", "var(--yel)"], ["HARD", "어려움", "#ff8a80"]];
@@ -14,9 +17,13 @@ export function SetPage() {
   const { copied, share } = useShare();
   const [set, setSet] = useState<SetDetail | null>(null);
   const [error, setError] = useState<ApiError | null>(null);
-  const [deleting, setDeleting] = useState(false);
+  const [ranking, setRanking] = useState<SoloRanking | null>(null);
+  const [asking, setAsking] = useState<"delete" | "copy" | "report" | null>(null);
+  const [reported, setReported] = useState(false);
+  const { me } = useAccount();
   useEffect(() => {
     getSet(code).then(setSet, setError);
+    getRanking(code).then(setRanking, () => undefined);
   }, [code]);
 
   if (!set) {
@@ -32,10 +39,26 @@ export function SetPage() {
     deleteSet(code).then(
       () => navigate("/sets?tab=mine", { replace: true }),
       (failure: ApiError) => {
-        setDeleting(false);
+        setAsking(null);
         setError(failure);
       },
     );
+  /** 손님은 로그인하고 이 화면으로 돌아온다. */
+  const asMember = (action: () => void) => (me ? action() : navigate("/login", { state: { back: `/sets/${code}` } }));
+  const like = () =>
+    likeSet(code, !set.liked).then(({ liked, likeCount }) => setSet({ ...set, liked, card: { ...card, likeCount } }), setError);
+  const copy = () =>
+    copySet(code).then(
+      (made) => navigate(`/sets/${made.code}/edit`),
+      (failure: ApiError) => {
+        setAsking(null);
+        setError(failure);
+      },
+    );
+  const practice = () => {
+    sound.unlock();
+    navigate(`/solo/${code}`, { state: { start: true } });
+  };
   // 아직 아무도 안 해 본 세트는 모두 보통이라 보여 줄 것이 없다
   const known = set.difficulty.EASY + set.difficulty.HARD > 0;
   return (
@@ -53,12 +76,20 @@ export function SetPage() {
       </div>
       {set.description && <p className="lead">{set.description}</p>}
       {set.tags.length > 0 && <div className="chips left">{set.tags.map((tag) => <span key={tag}>#{tag}</span>)}</div>}
-      {set.mine && (
-        <div className="acts">
-          <Link to={`/sets/${code}/edit`}>고치기</Link>
-          <button type="button" onClick={() => setDeleting(true)}>지우기</button>
-        </div>
-      )}
+      <div className="acts">
+        <button type="button" className={set.liked ? "on" : ""} aria-pressed={set.liked} aria-label={`좋아요 ${card.likeCount}`} onClick={() => asMember(like)}>{set.liked ? "♥" : "♡"} {formatScore(card.likeCount)}</button>
+        {set.mine ? (
+          <>
+            <Link to={`/sets/${code}/edit`}>고치기</Link>
+            <button type="button" onClick={() => setAsking("delete")}>지우기</button>
+          </>
+        ) : (
+          <>
+            <button type="button" onClick={() => asMember(() => setAsking("copy"))}>복사해서 고치기</button>
+            <button type="button" disabled={reported} onClick={() => asMember(() => setAsking("report"))}>{reported ? "신고했어요" : "신고"}</button>
+          </>
+        )}
+      </div>
       {known && (
         <>
           <div className="sec"><b>난이도</b><span>1초 정답률로 계산</span></div>
@@ -67,20 +98,50 @@ export function SetPage() {
           </div>
         </>
       )}
+      {ranking && set.playable && (
+        <>
+          <div className="sec"><b>혼자 연습 순위</b><span>{ranking.songCount}곡 최고 점수</span></div>
+          {ranking.top.length === 0 && <p className="empty">아직 아무도 없어요. 첫 1등이 되어 보세요</p>}
+          {ranking.top.map((row) => <RankLine key={`${row.rank} ${row.nickname} ${row.score}`} row={row} />)}
+          {ranking.mine && !ranking.top.some((row) => row.me) && <RankLine row={ranking.mine} />}
+          {me === null && <p className="fine">로그인하고 하면 순위에 올라요</p>}
+        </>
+      )}
       {error && <p className="msgline err" role="alert">{error.message}</p>}
       <div className="push">
-        {!set.playable && <p className="fine">{MIN_SONGS}곡이 있어야 방을 만들 수 있어요</p>}
-        <button type="button" className="btn blue wide" disabled={!set.playable} onClick={() => navigate("/rooms/new", { state: { set: card } })}>이 세트로 방 만들기</button>
+        {!set.playable && <p className="fine">{MIN_SONGS}곡이 있어야 할 수 있어요</p>}
+        <div className="row2">
+          <button type="button" className="btn ghost" disabled={!set.playable} onClick={practice}>혼자 연습</button>
+          <button type="button" className="btn blue" disabled={!set.playable} onClick={() => navigate("/rooms/new", { state: { set: card } })}>방 만들기</button>
+        </div>
       </div>
-      {deleting && (
+      {asking === "delete" && (
         <Dialog title="세트를 지울까요?">
           <p><b>{card.title}</b> 세트를 지우면 되돌릴 수 없어요.</p>
           <div className="row2 wide">
-            <button type="button" className="btn ghost" onClick={() => setDeleting(false)}>그냥 두기</button>
+            <button type="button" className="btn ghost" onClick={() => setAsking(null)}>그냥 두기</button>
             <button type="button" className="btn red" onClick={remove}>지우기</button>
           </div>
         </Dialog>
       )}
+      {asking === "copy" && (
+        <Dialog title="내 세트로 복사할까요?">
+          <p>고치는 화면에서 담긴 노래가 모두 보여요. 아직 안 해 봤다면 먼저 맞혀 보세요.</p>
+          <div className="row2 wide">
+            <button type="button" className="btn ghost" onClick={() => setAsking(null)}>그냥 두기</button>
+            <button type="button" className="btn blue" onClick={copy}>복사하기</button>
+          </div>
+        </Dialog>
+      )}
+      {asking === "report" && <ReportSheet code={code} onClose={() => setAsking(null)} onDone={() => { setAsking(null); setReported(true); }} />}
     </main>
+  );
+}
+
+function RankLine({ row }: { row: RankRow }) {
+  return (
+    <div className={`rank ${row.me ? "mine" : ""}`}>
+      <span className="no">{row.rank}</span><Avatar code={row.characterCode} size="s" /><b>{row.me ? "나" : row.nickname}</b><span className="pt">{formatScore(row.score)}</span>
+    </div>
   );
 }

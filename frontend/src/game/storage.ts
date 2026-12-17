@@ -35,6 +35,12 @@ export function loadProfile(): Profile {
 
 export const saveProfile = (profile: Profile) => write(localStorage, PROFILE, JSON.stringify(profile));
 
+const soloKey = (setCode: string) => `eumjal.solo.${setCode}`;
+
+/** 하고 있는 혼자 연습의 번호. 새로고침하면 이어서 한다. */
+export const loadSolo = (setCode: string) => read(sessionStorage, soloKey(setCode));
+export const saveSolo = (setCode: string, id: string | null) => write(sessionStorage, soloKey(setCode), id);
+
 export interface Seat {
   token: string;
   nickname: string;

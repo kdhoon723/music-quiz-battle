@@ -45,7 +45,7 @@ export function SetBrowser({ initialTab = "popular", playableOnly = false, onPic
     event.preventDefault();
     show(tab, typed.trim());
   };
-  const tabs: [SetTab, string][] = [["popular", "인기"], ["recent", "최신"], ...(me ? [["mine", "내 세트"] as [SetTab, string]] : [])];
+  const tabs: [SetTab, string][] = [["popular", "인기"], ["recent", "최신"], ...(me ? ([["mine", "내 세트"], ["liked", "좋아요"]] as [SetTab, string][]) : [])];
 
   return (
     <>
@@ -57,23 +57,29 @@ export function SetBrowser({ initialTab = "popular", playableOnly = false, onPic
         {tabs.map(([value, text]) => <button key={value} type="button" role="tab" aria-selected={tab === value} className={tab === value ? "on" : ""} onClick={() => show(value, query)}>{text}</button>)}
       </div>
       {error && <p className="msgline err" role="alert">{error}</p>}
-      {sets?.length === 0 && <p className="lead ctr none">{query ? `"${query}"에 맞는 세트가 없어요` : "아직 만든 세트가 없어요"}</p>}
-      <div className="sgrid">
-        {sets?.map((set, index) => {
-          const short = set.songCount < MIN_SONGS;
-          return (
-            <button key={set.code} type="button" className={`sc ${setColor(index)}`} disabled={playableOnly && short} onClick={() => onPick(set)}>
-              <Mosaic covers={set.covers} big />
-              <b>{set.title}</b>
-              <span className="by">
-                <Avatar code={set.ownerCharacter} size="t" round />
-                {tab === "mine" ? `${set.songCount}곡 · ${short ? `${MIN_SONGS}곡부터 가능` : set.isPublic ? "공개" : "비공개"}` : `${set.ownerNickname} · ${set.songCount}곡`}
-              </span>
-            </button>
-          );
-        })}
-      </div>
+      {sets?.length === 0 && <p className="lead ctr none">{query ? `"${query}"에 맞는 세트가 없어요` : tab === "liked" ? "아직 좋아요한 세트가 없어요" : "아직 만든 세트가 없어요"}</p>}
+      {sets && <SetGrid sets={sets} mine={tab === "mine"} playableOnly={playableOnly} onPick={onPick} />}
       {more && <button type="button" className="btn ghost wide" onClick={() => setPage(page + 1)}>더 보기</button>}
     </>
+  );
+}
+
+export function SetGrid({ sets, mine, playableOnly = false, onPick }: { sets: SetCard[]; mine: boolean; playableOnly?: boolean; onPick: (set: SetCard) => void }) {
+  return (
+    <div className="sgrid">
+      {sets.map((set, index) => {
+        const short = set.songCount < MIN_SONGS;
+        return (
+          <button key={set.code} type="button" className={`sc ${setColor(index)}`} disabled={playableOnly && short} onClick={() => onPick(set)}>
+            <Mosaic covers={set.covers} big />
+            <b>{set.title}</b>
+            <span className="by">
+              <Avatar code={set.ownerCharacter} size="t" round />
+              {mine ? `${set.songCount}곡 · ${short ? `${MIN_SONGS}곡부터 가능` : set.isPublic ? "공개" : "비공개"}` : `${set.ownerNickname} · ${set.songCount}곡`}
+            </span>
+          </button>
+        );
+      })}
+    </div>
   );
 }

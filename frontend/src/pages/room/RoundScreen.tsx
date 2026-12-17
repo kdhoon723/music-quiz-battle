@@ -1,13 +1,12 @@
 //20241476-김도훈-(2026-12-17)
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { ListenStage } from "../../components/ListenStage";
 import { Avatar, formatScore, Icon } from "../../components/parts";
 import { REACTIONS, type Prepare } from "../../game/messages";
 import { findPlayer, type FeedItem, type RoomView } from "../../game/roomState";
 import type { RoomControls } from "../../game/useRoom";
 import { Progress } from "./Progress";
 import { useKeyboardOpen } from "./useKeyboardOpen";
-
-const ANSWER_MS = 10_000;
 
 /** 04 라운드, 14 키보드가 올라온 라운드, 15 쉬운 모드 */
 export function RoundScreen({ room }: { room: RoomControls }) {
@@ -23,11 +22,11 @@ export function RoundScreen({ room }: { room: RoomControls }) {
   return (
     <main className="scr round">
       <Progress round={prepare.round} total={prepare.total} done={false} score={me?.score ?? 0} />
-      <Stage cover={prepare.blurCover} startAt={startAt} durationMs={play?.durationMs ?? 0} compact={compact}>
+      <ListenStage cover={prepare.blurCover} startAt={startAt} durationMs={play?.durationMs ?? 0} compact={compact}>
         <div className="steps" aria-label="들려주는 길이">
           {stages.map((seconds) => <span key={seconds} className={play?.stage === seconds ? "on" : ""}>{seconds}초</span>)}
         </div>
-      </Stage>
+      </ListenStage>
       <Feed view={view} />
       {prepare.choices.length > 0 && me?.playing ? (
         <>
@@ -43,43 +42,6 @@ export function RoundScreen({ room }: { room: RoomControls }) {
         <AnswerBar room={room} answering={answering} />
       )}
     </main>
-  );
-}
-
-/** 남은 시간 링과 흐린 표지. 매 화면마다 다시 그리는 값은 React 를 거치지 않고 직접 바꾼다. */
-function Stage({ cover, startAt, durationMs, compact, children }: { cover: string | null; startAt: number | null; durationMs: number; compact: boolean; children: React.ReactNode }) {
-  const ring = useRef<HTMLDivElement>(null);
-  const clock = useRef<HTMLSpanElement>(null);
-  const [sounding, setSounding] = useState(false);
-
-  useEffect(() => {
-    let frame = 0;
-    const draw = () => {
-      const passed = startAt === null ? 0 : Date.now() - startAt;
-      const left = Math.min(ANSWER_MS, Math.max(0, ANSWER_MS - passed));
-      ring.current?.style.setProperty("--left", `${(left / ANSWER_MS) * 100}%`);
-      if (clock.current) clock.current.textContent = startAt === null || passed < 0 ? "준비" : `0:${String(Math.ceil(left / 1000)).padStart(2, "0")}`;
-      setSounding(startAt !== null && passed >= 0 && passed < durationMs);
-      frame = requestAnimationFrame(draw);
-    };
-    draw();
-    return () => cancelAnimationFrame(frame);
-  }, [startAt, durationMs]);
-
-  return (
-    <div className={compact ? "mini-stage" : "stage-box"}>
-      <div className="stage">
-        <div className="ring" ref={ring}>
-          <div className="mystery">
-            {cover && <img className="blur" src={cover} alt="" />}
-            <span className="qm">?</span>
-            <span className={`eq ${sounding ? "" : "still"}`}>{Array.from({ length: 7 }, (_, index) => <i key={index} />)}</span>
-          </div>
-        </div>
-        <span className="clock" ref={clock} role="timer" />
-      </div>
-      {children}
-    </div>
   );
 }
 

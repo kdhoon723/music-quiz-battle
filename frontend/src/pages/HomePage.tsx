@@ -2,9 +2,9 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAccount } from "../account";
-import { ApiError, createRoom, getSets, logout, type SetCard } from "../api/client";
+import { ApiError, createRoom, getSets, type SetCard } from "../api/client";
 import { CodeForm } from "../components/CodeForm";
-import { Avatar, Logo, Mosaic, Sheet } from "../components/parts";
+import { Avatar, Logo, Mosaic } from "../components/parts";
 import { shownNickname } from "../components/ProfileForm";
 import { setColor } from "../components/SetBrowser";
 import { DEFAULT_SETTINGS } from "../game/messages";
@@ -17,8 +17,7 @@ export function HomePage() {
   const [sets, setSets] = useState<SetCard[]>([]);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
-  const [opened, setOpened] = useState(false);
-  const { me, leave } = useAccount();
+  const { me } = useAccount();
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -47,16 +46,23 @@ export function HomePage() {
     <main className="scr">
       <div className="brandrow sp">
         <Logo />
-        {me && <button type="button" className="mine" aria-label="내 계정" onClick={() => setOpened(true)}><Avatar code={me.characterCode} size="s" />{me.nickname}</button>}
+        {me && <Link to="/me" className="mine" aria-label="내 정보"><Avatar code={me.characterCode} size="s" />{me.nickname}</Link>}
         {me === null && <Link to="/login" className="pill">로그인</Link>}
       </div>
       <h1 className="hero">1초 듣고<br />맞혀 봐</h1>
       <CodeForm label="친구가 준 방 코드" />
-      <button type="button" className="door yellow quick" disabled={busy || sets.length === 0} onClick={playWithBots}>
-        <span className="stack"><Avatar code="boombox" size="s" /><Avatar code="mallang" size="s" /></span>
-        <b>봇이랑 한 판</b>
-        <span className="d">친구 없어도 바로 시작</span>
-      </button>
+      <div className="two">
+        <button type="button" className="door yellow" disabled={busy || sets.length === 0} onClick={playWithBots}>
+          <span className="stack"><Avatar code="boombox" size="s" /><Avatar code="mallang" size="s" /></span>
+          <b>봇이랑 한 판</b>
+          <span className="d">친구 없어도 바로 시작</span>
+        </button>
+        <Link to="/sets?solo" className="door">
+          <span className="stack"><Avatar code="headphones" size="s" /></span>
+          <b>혼자 연습</b>
+          <span className="d">내 속도로 한 곡씩</span>
+        </Link>
+      </div>
       {message && <p className="msgline err" role="alert">{message}</p>}
       <div className="sec"><b>지금 많이 하는 세트</b><Link to="/sets" className="link">모두 보기</Link></div>
       <div className="hrow">
@@ -68,13 +74,6 @@ export function HomePage() {
         ))}
       </div>
       <Link to="/rooms/new" className="btn blue push">방 만들기</Link>
-      {me && opened && (
-        <Sheet title={me.nickname} sub={`@${me.loginId}`} onClose={() => setOpened(false)}>
-          <Link to="/sets?tab=mine" className="btn yellow wide">내 세트</Link>
-          <Link to="/sets/new/edit" className="btn ghost wide">내 세트 만들기</Link>
-          <button type="button" className="btn ghost wide" onClick={() => logout().then(() => { leave(); setOpened(false); }, (error: ApiError) => { setMessage(error.message); setOpened(false); })}>로그아웃</button>
-        </Sheet>
-      )}
     </main>
   );
 }

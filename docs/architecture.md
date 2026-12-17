@@ -16,6 +16,7 @@ eumjal/
 │   ├─ dao/                          SQL
 │   ├─ model/                        User, Song, QuizSet …
 │   ├─ game/                         점수, 채점, 한글 글쇠, 오답 후보. 서버 없이 테스트된다
+│   ├─ solo/                         혼자 연습 진행(SoloGame)과 하고 있는 연습 목록
 │   ├─ room/                         방 진행(Room)과 봇(BotBrain). DB와 웹소켓을 모른다
 │   ├─ music/                        iTunes 검색, 흐린 표지
 │   ├─ ws/                           방 실시간 연결
@@ -27,7 +28,7 @@ eumjal/
 │   └─ app/                          React 빌드 결과. 직접 고치지 않는다
 ├─ src/test/java/
 └─ frontend/                         React + TypeScript + Vite
-    └─ src/{pages,components,game,sets,api,styles,assets}/
+    └─ src/{pages,components,game,sets,me,api,styles,assets}/
 ```
 
 ## 이렇게 나눈 이유
@@ -43,6 +44,8 @@ eumjal/
 - **자리는 탭마다 따로 기억한다.** 탭의 `sessionStorage`에 있는 자리로는 바로 돌아가고, 탭을 닫았다가 다시 들어오면 `localStorage`를 보고 "돌아가기" 버튼을 보여 준다. 그래서 한 컴퓨터에서 탭 두 개로 두 사람이 될 수 있다.
 - **소리는 Web Audio로 예약해 튼다.** 노래를 미리 다 받아 풀어 두고, 서버 시각을 내 시계로 바꿔 그 순간에 정확히 1초만 튼다. 브라우저는 사람이 한 번 누르기 전에는 소리를 막으므로 입장하기 버튼이 소리를 켠다. 막혀 있으면 위에 켜기 버튼이 나온다.
 - **세트는 고치면 저절로 저장된다.** `useSetDraft`가 0.7초 뒤 세트 전체를 보낸다. 저장은 한 번에 하나만 보내고, 보내는 사이에 고친 것은 끝난 뒤 이어서 보낸다. 화면을 떠날 때는 기다리지 않고 바로 보낸다.
+- **혼자 연습도 서버가 채점한다.** 순위에 오르는 점수라 브라우저가 계산한 값은 받지 않는다. 듣기, 답하기, 정답 보기, 다음 곡 중 무엇을 보내도 서버는 지금 모습 전체(`SoloView`)로 답하고, 정답은 공개할 때만 담는다. 화면은 그 모습을 그리기만 하므로 새로고침해도 이어진다. 요청에 곡 번호를 붙여서 두 번 누른 요청은 무시된다. 끝까지 한 판만 저장한다.
+- **고칠 줄을 먼저 잠그고 기록을 넣는다.** 판을 저장할 때 기록부터 넣으면 외래 키 때문에 MySQL이 세트 줄을 읽기로 잠근다. 같은 세트를 동시에 끝낸 두 판이 서로를 기다리다 하나가 실패했다. 지금은 세트의 판 수를 먼저 고친다.
 - **로그인은 7일 동안 이어진다.** 서버 세션을 쓰고, 쿠키는 JavaScript가 읽을 수 없다.
 
 화면을 고치려면 `frontend/`에서 `npm install` 뒤 `npm run dev`로 보고(서버도 켜 둔다), 끝나면 `npm run build`로 결과를 `src/main/webapp/app/`에 넣는다. 화면 테스트는 `npm test`다.
@@ -75,12 +78,16 @@ journalctl --user -u eumjal -f                              기록
 
 | 주소 | 하는 일 |
 |---|---|
-| `GET /`, `/rooms/new`, `/r/{코드}`, `/login`, `/signup`, `/sets`, `/sets/{코드}`, `/sets/{코드}/edit` | React 화면. 방과 세트 링크는 카톡 미리보기에 이름과 표지를 보여 준다. 새 세트는 `/sets/new/edit`에서 시작하고 처음 저장될 때 코드가 생긴다 |
+| `GET /`, `/rooms/new`, `/r/{코드}`, `/login`, `/signup`, `/sets`, `/sets/{코드}`, `/sets/{코드}/edit`, `/solo/{세트 코드}`, `/me` | React 화면. 방과 세트 링크는 카톡 미리보기에 이름과 표지를 보여 준다. 새 세트는 `/sets/new/edit`에서 시작하고 처음 저장될 때 코드가 생긴다 |
 | `GET /api/health` | 서버와 DB 상태 |
 | `POST /api/auth/signup`, `/login`, `/logout`, `GET /api/auth/me`, `/available?loginId=` | 회원가입(한 주소에서 1시간에 20번), 로그인(10분에 30번), 로그아웃, 내 정보, 아이디 중복 확인 |
 | `GET /api/songs?q=` | 곡 찾기(회원). 이미 가진 곡을 먼저, 그다음 iTunes 결과 |
-| `GET /api/sets?tab=popular·recent·mine&q=&page=`, `POST /api/sets` | 세트 목록, 만들기(회원) |
+| `GET /api/sets?tab=popular·recent·mine·liked&q=&page=`, `POST /api/sets` | 세트 목록, 만들기(회원) |
 | `GET·PUT·DELETE /api/sets/{코드}`, `GET /api/sets/{코드}/edit` | 세트 상세(담긴 제목은 보내지 않음), 저장, 지우기, 만든 사람만 보는 내용 |
+| `GET /api/sets/{코드}/ranking` | 혼자 연습 순위 10위까지와 내 순위 |
+| `PUT·DELETE /api/sets/{코드}/like`, `POST …/copy`, `POST …/report` | 좋아요, 내 세트로 복사, 신고(회원) |
+| `POST /api/solo`, `GET /api/solo/{번호}`, `POST /api/solo/{번호}/listen·answer·reveal·next` | 혼자 연습(손님도 가능, 한 주소에서 10분에 40판까지) |
+| `GET /api/me`, `/api/me/games?page=`, `PUT /api/me/profile`, `/api/me/password` | 내 정보와 전적, 지난 판, 닉네임·캐릭터와 비밀번호 바꾸기 |
 | `GET /api/bots` | 봇 목록 |
 | `POST /api/rooms`, `GET /api/rooms/{코드}` | 방 만들기(손님도 가능, 한 주소에서 10분에 10개까지), 들어가기 전 방 소개 |
 | `WS /ws/room/{코드}` | 방 진행. 아래 표 |
@@ -114,6 +121,7 @@ journalctl --user -u eumjal -f                              기록
 - **방 하나는 한 번에 한 가지 일만 한다.** 사람의 메시지와 예약된 일이 모두 `Room`을 잠그고 차례로 처리된다. 두 사람이 같은 순간에 답해도 점수가 꼬이지 않는다. 단계가 바뀌면 지난 단계에서 예약한 일은 무시된다.
 - **DB는 방을 기다리게 하지 않는다.** 진행 상태는 메모리에만 있고, 판이 끝나면 따로 도는 스레드가 한 트랜잭션으로 저장한다. 서버가 꺼지면 하던 판은 사라진다.
 - **잠깐 끊긴 사람은 5초 기다린다.** 그동안은 남은 사람이 다 맞혀도 곡을 끝내지 않는다. 5초가 지나면 그 사람 없이 이어 간다.
+- **판 중에 사람이 모두 끊기면 1분 뒤 방을 닫는다.** 봇끼리 끝까지 한 판은 기록하지 않는다. 대기실에서는 링크를 보내러 나간 사람을 10분까지 기다린다.
 - **느린 휴대폰이 방을 멈추지 않는다.** 사람마다 보낼 메시지를 줄 세우고, 300개가 밀리면 그 연결만 끊는다.
 - **시계와 DB를 밖에서 넣는다.** 테스트는 가짜 시계로 몇 분짜리 판을 바로 끝낸다.
 
@@ -130,6 +138,7 @@ journalctl --user -u eumjal -f                              기록
 |---|---|
 | `mvn test` | 점수, 채점, 방 진행, 봇의 정답률과 시간 분포 |
 | `node scripts/check-sets.mjs` | 세트 API를 실제 서버, DB, iTunes로 |
+| `node scripts/check-solo.mjs` | 혼자 연습, 순위, 좋아요, 복사, 신고, 내 정보. 같은 세트를 여럿이 동시에 끝내도 모두 저장되는지 |
 | `node scripts/check-rooms.mjs 10` | 방 10개에서 70명이 동시에 한 판. 정원 초과, 재접속, 정답이 새는지 |
 | `node scripts/check-rooms.mjs again` | 회원이 두 판을 이어서. 실력 점수 |
 | `node scripts/check-rooms.mjs talk` | 봇 셋과 한 판을 하며 대화를 찍는다 |

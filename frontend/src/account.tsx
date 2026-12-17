@@ -9,10 +9,9 @@ interface Account {
   me: User | null | undefined;
   /** 로그인하면 방에 들어갈 때 쓰는 닉네임과 캐릭터도 계정의 것으로 바꾼다. */
   enter: (user: User) => void;
-  leave: () => void;
 }
 
-const AccountContext = createContext<Account>({ me: undefined, enter: () => undefined, leave: () => undefined });
+const AccountContext = createContext<Account>({ me: undefined, enter: () => undefined });
 
 export const useAccount = () => use(AccountContext);
 
@@ -25,8 +24,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
     saveProfile({ nickname: user.nickname, characterCode: user.characterCode });
     setMe(user);
   }, []);
-  const leave = useCallback(() => setMe(null), []);
-  const account = useMemo(() => ({ me, enter, leave }), [me, enter, leave]);
+  const account = useMemo(() => ({ me, enter }), [me, enter]);
   return <AccountContext value={account}>{children}</AccountContext>;
 }
 
