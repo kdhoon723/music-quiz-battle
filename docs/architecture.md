@@ -9,13 +9,15 @@ eumjal/
 ├─ pom.xml                           Java 라이브러리
 ├─ db/                               schema.sql, seed.sql, build_erd.py
 ├─ docs/                             디자인 문서, ERD, 화면 캡처
-├─ scripts/run-local.sh              이클립스 없이 Tomcat 11 로 띄우기
+├─ scripts/                          run-local.sh(Tomcat 11 로 띄우기), check-*.mjs(실제 서버 확인)
 ├─ src/main/java/com/eumjal/
 │   ├─ controller/                   Servlet. 요청을 읽고 JSON 이나 JSP 로 답한다
 │   ├─ service/                      규칙 (가입, 세트 저장, 판 저장)
 │   ├─ dao/                          SQL
 │   ├─ model/                        User, Song, QuizSet …
-│   ├─ game/                         점수, 채점, 방 코드. 서버 없이 테스트된다
+│   ├─ game/                         점수, 채점, 한글 글쇠, 오답 후보. 서버 없이 테스트된다
+│   ├─ room/                         방 진행(Room)과 봇(BotBrain). DB와 웹소켓을 모른다
+│   ├─ music/                        iTunes 검색, 흐린 표지
 │   ├─ ws/                           방 실시간 연결
 │   └─ util/                         DB 연결 풀, 공통 오류
 ├─ src/main/resources/               eumjal.env (저장소에는 빈 예시만)
@@ -51,4 +53,59 @@ eumjal/
 |---|---|
 | `GET /api/health` | 서버와 DB 상태 |
 | `POST /api/auth/signup`, `/login`, `/logout`, `GET /api/auth/me` | 회원가입, 로그인, 로그아웃, 내 정보 |
-| `WS /ws/room/{코드}` | 서버 시각 맞추기(`TIME`). 방 진행은 다음 단계 |
+| `GET /api/songs?q=` | 곡 찾기(회원). 이미 가진 곡을 먼저, 그다음 iTunes 결과 |
+| `GET /api/sets?tab=popular·recent·mine&q=&page=`, `POST /api/sets` | 세트 목록, 만들기(회원) |
+| `GET·PUT·DELETE /api/sets/{코드}`, `GET /api/sets/{코드}/edit` | 세트 상세(담긴 제목은 보내지 않음), 저장, 지우기, 만든 사람만 보는 내용 |
+| `GET /api/bots` | 봇 목록 |
+| `POST /api/rooms`, `GET /api/rooms/{코드}` | 방 만들기(손님도 가능), 들어가기 전 방 소개 |
+| `WS /ws/room/{코드}` | 방 진행. 아래 표 |
+
+## 방 실시간 메시지
+
+모두 `type`이 있는 JSON이다. 시각은 서버 시계(ms)다.
+
+| 브라우저 → 서버 | 내용 |
+|---|---|
+| `TIME` `clientTime` | 시계 맞추기. 20초마다 보내면 연결도 유지된다(90초 동안 아무것도 없으면 끊는다) |
+| `JOIN` `token` 또는 `nickname`, `characterCode` | 들어가기. `token`이 맞으면 원래 자리와 점수로 돌아온다 |
+| `READY` `ready`, `PROFILE` `nickname`·`characterCode` | 대기실에서 준비, 이름과 캐릭터 바꾸기 |
+| `SETTINGS` `settings`, `SET` `setCode`, `BOT_ADD`·`BOT_REMOVE` `botId`, `START` `force` | 방장만. `force`가 없으면 준비 안 한 사람이 있을 때 거절한다 |
+| `LOADED` `round` | 노래를 다 받았다. 모두 보내면 바로 시작하고, 늦어도 5초 뒤에는 시작한다 |
+| `ANSWER`·`CHAT`·`REACTION` `text` | 답, 채팅, 반응 |
+| `AGAIN`, `LEAVE` | 한 판 더, 나가기 |
+
+| 서버 → 브라우저 | 내용 |
+|---|---|
+| `JOINED` `playerId`, `token` | 내 자리. `token`은 브라우저에 저장한다 |
+| `STATE` | 방 전체 모습. 사람, 설정, 방장이 바뀔 때마다 온다 |
+| `PREPARE` | 다음 곡의 미리듣기 주소, 시작 지점, 흐린 표지, 보기 |
+| `PLAY` `startAt`, `durationMs`, `answerUntil` | 이 시각에 모두 함께 튼다 |
+| `WRONG`, `CORRECT`, `CHAT`, `REACTION` | 누가 무엇을 했나. 정답이 드러나는 글은 아직 못 맞힌 사람에게 보내지 않는다 |
+| `REVEAL`, `FINISHED`, `SAVED` `shareCode` | 정답 공개, 최종 순위, 저장된 결과의 코드 |
+| `ERROR` `message`, `CLOSED` `message` | 거절한 까닭, 방이 닫힘 |
+
+## 방 서버를 만든 방법
+
+- **방 하나는 한 번에 한 가지 일만 한다.** 사람의 메시지와 예약된 일이 모두 `Room`을 잠그고 차례로 처리된다. 두 사람이 같은 순간에 답해도 점수가 꼬이지 않는다. 단계가 바뀌면 지난 단계에서 예약한 일은 무시된다.
+- **DB는 방을 기다리게 하지 않는다.** 진행 상태는 메모리에만 있고, 판이 끝나면 따로 도는 스레드가 한 트랜잭션으로 저장한다. 서버가 꺼지면 하던 판은 사라진다.
+- **느린 휴대폰이 방을 멈추지 않는다.** 사람마다 보낼 메시지를 줄 세우고, 300개가 밀리면 그 연결만 끊는다.
+- **시계와 DB를 밖에서 넣는다.** 테스트는 가짜 시계로 몇 분짜리 판을 바로 끝낸다.
+
+## 봇이 사람처럼 보이는 까닭
+
+1. 곡마다 아는 정도를 한 번만 정한다. 1초에 모르던 곡이 2초나 4초에 떠오르고, "아는데…" 같은 말이 결과와 어긋나지 않는다.
+2. 답하는 시간은 떠올리는 시간과 글자 수만큼의 타자 시간을 더한 값이다. 대개 빠르고 가끔 한참 걸린다.
+3. 틀린 답은 같은 가수, 비슷한 제목, 비슷한 시기의 노래에서 고른다. 남이 이미 틀린 답은 따라 쓰지 않는다. 가끔 두벌식 자판에서 나오는 오타를 내고 고쳐 쓴다.
+4. 답을 치는 동안에는 채팅하지 않고, 봇 여럿이 한꺼번에 말하지 않는다. 이름을 부르면 대답한다. 준비된 말을 다 쓰기 전에는 같은 말을 되풀이하지 않는다.
+
+## 확인하는 방법
+
+| 명령 | 확인하는 것 |
+|---|---|
+| `mvn test` | 점수, 채점, 방 진행, 봇의 정답률과 시간 분포 |
+| `node scripts/check-sets.mjs` | 세트 API를 실제 서버, DB, iTunes로 |
+| `node scripts/check-rooms.mjs 10` | 방 10개에서 70명이 동시에 한 판. 정원 초과, 재접속, 정답이 새는지 |
+| `node scripts/check-rooms.mjs again` | 회원이 두 판을 이어서. 실력 점수 |
+| `node scripts/check-rooms.mjs talk` | 봇 셋과 한 판을 하며 대화를 찍는다 |
+
+확인용 계정은 `chk`로 시작하는 아이디로 DB에 남는다. 스크립트는 Node 22 이상에서 돈다.

@@ -88,6 +88,22 @@ public class SongDAO {
         }
     }
 
+    /** 틀린 답 후보로 쓸 곡. 많으면 무작위로 일부만 읽는다. */
+    public List<Song> sample(int limit) throws SQLException {
+        String sql = "SELECT " + COLUMNS + " FROM song s WHERE s.is_active ORDER BY RAND() LIMIT ?";
+        try (Connection connection = Database.getConnection();
+                PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setInt(1, limit);
+            List<Song> found = new ArrayList<>();
+            try (ResultSet rows = statement.executeQuery()) {
+                while (rows.next()) {
+                    found.add(read(rows));
+                }
+            }
+            return found;
+        }
+    }
+
     /** 처음 보는 곡과 기본 정답을 넣는다. 다른 사람이 먼저 넣었으면 그 곡을 그대로 쓴다. */
     static void insertIfAbsent(Connection connection, ItunesSong song) throws SQLException {
         List<String> aliases = TitleAliases.from(song.title());

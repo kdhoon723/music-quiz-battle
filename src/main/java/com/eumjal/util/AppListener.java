@@ -4,6 +4,7 @@ package com.eumjal.util;
 import java.io.IOException;
 import java.sql.SQLException;
 
+import com.eumjal.service.RoomService;
 import com.mysql.cj.jdbc.AbandonedConnectionCleanupThread;
 
 import jakarta.servlet.ServletContextEvent;
@@ -13,6 +14,13 @@ import jakarta.servlet.annotation.WebListener;
 /** 서버가 켜질 때 연결 풀을 열고, 꺼질 때 닫는다. */
 @WebListener
 public class AppListener implements ServletContextListener {
+
+    private static volatile RoomService rooms;
+
+    /** 서블릿과 웹소켓이 같은 방 목록을 본다. 컨테이너가 객체를 만들기 때문에 여기서 꺼내 쓴다. */
+    public static RoomService rooms() {
+        return rooms;
+    }
 
     @Override
     public void contextInitialized(ServletContextEvent event) {
@@ -24,10 +32,13 @@ public class AppListener implements ServletContextListener {
         if (!Database.isConfigured()) {
             event.getServletContext().log("eumjal.env 가 없어 DB 없이 켭니다");
         }
+        rooms = new RoomService();
+        rooms.open();
     }
 
     @Override
     public void contextDestroyed(ServletContextEvent event) {
+        rooms.shutdown();
         try {
             Database.close();
         } catch (SQLException e) {

@@ -5,6 +5,7 @@ erDiagram
   quiz_set |o--o{ quiz_set : forked_from
   quiz_set ||--o{ quiz_set_item : set_id
   song ||--o{ quiz_set_item : song_id
+  quiz_set_item ||--o{ quiz_set_item_alias : item_id
   quiz_set ||--o{ quiz_set_tag : set_id
   quiz_set ||--o{ quiz_set_like : set_id
   users ||--o{ quiz_set_like : user_id
@@ -75,6 +76,7 @@ erDiagram
   }
   quiz_set {
     BIGINT id PK
+    CHAR(10) share_code UK
     BIGINT owner_id FK
     VARCHAR(40) title
     VARCHAR(200) description
@@ -92,6 +94,12 @@ erDiagram
     BIGINT song_id FK
     INT order_no
     INT start_ms
+  }
+  quiz_set_item_alias {
+    BIGINT item_id PK,FK
+    VARCHAR(200) normalized PK
+    VARCHAR(100) alias
+    TINYINT order_no
   }
   quiz_set_tag {
     BIGINT set_id PK,FK
@@ -123,6 +131,7 @@ erDiagram
     TINYINT skill_4s
     ENUM fav_category
     TINYINT fav_bonus
+    TINYINT wrong_rate
     INT speed_min_ms
     INT speed_max_ms
     TINYINT chattiness
