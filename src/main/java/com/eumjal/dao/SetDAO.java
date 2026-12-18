@@ -26,6 +26,8 @@ import com.eumjal.util.Database;
 public class SetDAO {
 
     public static final int MIN_SONGS = 5;
+    /** 기본 세트를 가진 계정. 이 계정의 공개 세트가 관리자 공식 세트다. */
+    public static final String OFFICIAL_OWNER = "eumjal";
 
     /** 세트 자체의 값. 곡은 loadItems 로 따로 읽는다. */
     public record SetRow(long id, String code, long ownerId, String title, String description, boolean isPublic,
@@ -38,7 +40,7 @@ public class SetDAO {
     }
 
     public enum Tab {
-        POPULAR("q.play_count DESC, q.id DESC"), RECENT("q.id DESC"), MINE("q.updated_at DESC, q.id DESC"), LIKED(
+        POPULAR("q.play_count DESC, q.id DESC"), RECENT("q.id DESC"), OFFICIAL("q.id"), MINE("q.updated_at DESC, q.id DESC"), LIKED(
                 "(SELECT l.created_at FROM quiz_set_like l WHERE l.set_id = q.id AND l.user_id = ?) DESC, q.id DESC");
 
         private final String order;
@@ -167,6 +169,10 @@ public class SetDAO {
         } else {
             where.append(" AND q.is_public AND (SELECT COUNT(*) FROM quiz_set_item i JOIN song s ON s.id = i.song_id"
                     + " WHERE i.set_id = q.id AND s.is_active) >= " + MIN_SONGS);
+            if (tab == Tab.OFFICIAL) {
+                where.append(" AND q.owner_id = (SELECT id FROM users WHERE login_id = ?)");
+                values.add(OFFICIAL_OWNER);
+            }
         }
         if (!query.isEmpty()) {
             String like = "%" + query.replaceAll("([\\\\%_])", "\\\\$1") + "%";

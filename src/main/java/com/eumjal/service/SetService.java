@@ -32,6 +32,7 @@ import com.eumjal.util.ApiException;
 public class SetService {
 
     private static final int PAGE_SIZE = 20;
+    private static final int OFFICIAL_LIMIT = 200;
     private static final int MAX_TITLE = 40;
     private static final int MAX_DETAIL = 200;
 
@@ -96,10 +97,15 @@ public class SetService {
             case "recent" -> SetDAO.Tab.RECENT;
             case "mine" -> SetDAO.Tab.MINE;
             case "liked" -> SetDAO.Tab.LIKED;
+            case "official" -> SetDAO.Tab.OFFICIAL;
             default -> throw new ApiException(400, "tab", "없는 탭이에요");
         };
         if ((tab == SetDAO.Tab.MINE || tab == SetDAO.Tab.LIKED) && user == null) {
             throw new ApiException(401, null, "로그인해 주세요");
+        }
+        // 공식 세트는 봇 대결이 그중에서 고르므로 나누지 않고 모두 준다
+        if (tab == SetDAO.Tab.OFFICIAL) {
+            return sets.list(tab, null, "", OFFICIAL_LIMIT, 0);
         }
         return sets.list(tab, user == null ? null : user.id(), query == null ? "" : query.strip(), PAGE_SIZE,
                 Math.max(0, page) * PAGE_SIZE);

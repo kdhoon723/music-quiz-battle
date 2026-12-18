@@ -95,7 +95,7 @@ journalctl --user -u eumjal -f                              기록
 | `GET /api/health` | 서버와 DB 상태 |
 | `POST /api/auth/signup`, `/login`, `/logout`, `GET /api/auth/me`, `/available?loginId=` | 회원가입(한 주소에서 1시간에 20번), 로그인(10분에 30번), 로그아웃, 내 정보, 아이디 중복 확인 |
 | `GET /api/songs?q=` | 곡 찾기(회원). 이미 가진 곡을 먼저, 그다음 iTunes 결과 |
-| `GET /api/sets?tab=popular·recent·mine·liked&q=&page=`, `POST /api/sets` | 세트 목록, 만들기(회원) |
+| `GET /api/sets?tab=popular·recent·mine·liked·official&q=&page=`, `POST /api/sets` | 세트 목록(official 은 봇 대결이 고르는 관리자 공식 세트 전체), 만들기(회원) |
 | `GET·PUT·DELETE /api/sets/{코드}`, `GET /api/sets/{코드}/edit` | 세트 상세(담긴 제목은 보내지 않음), 저장, 지우기, 만든 사람만 보는 내용 |
 | `GET /api/sets/{코드}/ranking` | 혼자 연습 순위 10위까지와 내 순위 |
 | `PUT·DELETE /api/sets/{코드}/like`, `POST …/copy`, `POST …/report` | 좋아요, 내 세트로 복사, 신고(회원) |

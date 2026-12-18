@@ -264,7 +264,11 @@ button.gave{margin:0 auto 4px;min-height:44px;padding:0 12px}
 /* 첫 화면 세트는 밑으로 내려가는 격자. 폰은 2열 3줄, PC 는 4열·5열 2줄 */
 .homesets{margin-bottom:16px}
 .homesets .sc:nth-child(n+7){display:none}
-.mkroom{margin-top:4px}
+/* 봇 대결 시작 전에 무슨 세트인지 잠깐 보여 준다 */
+.announce .mos.big{width:180px;box-shadow:4px 4px 0 var(--ink)}
+.announce small{margin-top:8px;font-size:13px;font-weight:800;color:var(--mut)}
+.announce h2{font-family:"Do Hyeon";font-weight:400;font-size:30px;line-height:1.1}
+.announce p{font-size:14px;font-weight:700}
 @media (min-width:900px){
   .scr.roomy{max-width:1040px;padding:24px 40px 40px}
   .scr.roomy .sgrid{grid-template-columns:repeat(4,1fr);gap:20px 18px}
@@ -272,7 +276,6 @@ button.gave{margin:0 auto 4px;min-height:44px;padding:0 12px}
   .homesets .sc:nth-child(n+9){display:none}
   .hometop{display:grid;grid-template-columns:1fr 1.3fr;gap:40px;align-items:center;margin:20px 0 12px}
   .hometop .hero{font-size:60px;margin:0}
-  .mkroom{align-self:center;width:320px}
   .scr.roomy .push,.scr.roomy .row2.end,.scr.roomy a.mk{margin-top:28px}
   .scr.roomy .row2.end,.scr.roomy .push .row2{width:100%;max-width:520px;margin-inline:auto}
   .scr.roomy .played{grid-template-columns:repeat(8,1fr)}

@@ -143,6 +143,7 @@ export interface SetDraft extends SetContents {
 }
 
 export const getSets = async (tab: SetTab, query = "", page = 0) => (await request<{ sets: SetCard[] }>(`/sets?${new URLSearchParams({ tab, q: query, page: String(page) })}`)).sets;
+export const getOfficialSets = async () => (await request<{ sets: SetCard[] }>("/sets?tab=official")).sets;
 export const getSet = (code: string) => request<SetDetail>(`/sets/${encodeURIComponent(code)}`);
 export const getDraft = (code: string) => request<SetDraft>(`/sets/${encodeURIComponent(code)}/edit`);
 export const deleteSet = (code: string) => request<void>(`/sets/${encodeURIComponent(code)}`, { method: "DELETE" });

@@ -2,42 +2,55 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAccount } from "../account";
-import { ApiError, createRoom, getSets, type SetCard } from "../api/client";
+import { ApiError, createRoom, getOfficialSets, getSets, type SetCard } from "../api/client";
 import { CodeForm } from "../components/CodeForm";
 import { Avatar, Logo, Mosaic } from "../components/parts";
 import { shownNickname } from "../components/ProfileForm";
 import { setColor } from "../components/SetBrowser";
+import { loadLastBotSet, pickBotSet, saveLastBotSet } from "../game/botSet";
 import { DEFAULT_SETTINGS } from "../game/messages";
 import { sound } from "../game/sound";
 import { loadProfile, saveProfile, saveSeat } from "../game/storage";
 
 const QUICK_BOTS = [1, 2];
+/** 무슨 세트를 하는지 읽을 시간 */
+const ANNOUNCE_MS = 1600;
 
 export function HomePage() {
   const [sets, setSets] = useState<SetCard[]>([]);
+  const [official, setOfficial] = useState<SetCard[]>([]);
+  const [announced, setAnnounced] = useState<SetCard | null>(null);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const { me } = useAccount();
   const navigate = useNavigate();
 
   useEffect(() => {
-    getSets("popular").then(setSets, (error: ApiError) => setMessage(error.message));
+    const failed = (error: ApiError) => setMessage(error.message);
+    getSets("popular").then(setSets, failed);
+    getOfficialSets().then(setOfficial, failed);
   }, []);
 
   const playWithBots = async () => {
     sound.unlock();
-    const set = sets[Math.floor(Math.random() * Math.min(sets.length, 4))];
+    const set = pickBotSet(official, loadLastBotSet());
     if (!set) return;
+    saveLastBotSet(set.code);
     setBusy(true);
+    setAnnounced(set);
     try {
       const profile = loadProfile();
       saveProfile(profile);
       const nickname = shownNickname(profile);
-      const room = await createRoom({ nickname, characterCode: profile.characterCode, setCode: set.code, settings: DEFAULT_SETTINGS, botIds: QUICK_BOTS });
+      const [room] = await Promise.all([
+        createRoom({ nickname, characterCode: profile.characterCode, setCode: set.code, settings: DEFAULT_SETTINGS, botIds: QUICK_BOTS }),
+        new Promise((done) => setTimeout(done, ANNOUNCE_MS)),
+      ]);
       saveSeat(room.code, { token: room.token, nickname });
       navigate(`/r/${room.code}`, { state: { startNow: true } });
     } catch (error) {
       setMessage((error as ApiError).message);
+      setAnnounced(null);
       setBusy(false);
     }
   };
@@ -54,7 +67,7 @@ export function HomePage() {
       <div>
       <CodeForm label="친구가 준 방 코드" />
       <div className="two">
-        <button type="button" className="door yellow" disabled={busy || sets.length === 0} onClick={playWithBots}>
+        <button type="button" className="door yellow" disabled={busy || official.length === 0} onClick={playWithBots}>
           <span className="stack"><Avatar code="boombox" size="s" /><Avatar code="mallang" size="s" /></span>
           <b>봇이랑 한 판</b>
           <span className="d">친구 없어도 바로 시작</span>
@@ -77,7 +90,16 @@ export function HomePage() {
           </Link>
         ))}
       </div>
-      <Link to="/rooms/new" className="btn blue mkroom">방 만들기</Link>
+      {announced && (
+        <div className="veil">
+          <div className="dlg announce" role="status" aria-live="polite">
+            <Mosaic covers={announced.covers} big />
+            <small>이번 세트</small>
+            <h2>{announced.title}</h2>
+            <p>봇 둘이랑 {Math.min(DEFAULT_SETTINGS.songCount, announced.songCount)}곡, 곧 시작해요</p>
+          </div>
+        </div>
+      )}
     </main>
   );
 }

@@ -20,7 +20,7 @@ public class AdminUserDAO {
 
         /** 기본 세트를 가진 계정은 아무도 로그인하지 못하게 정지해 두었으므로 건드리지 않는다. */
         public boolean locked() {
-            return admin || "eumjal".equals(loginId);
+            return admin || SetDAO.OFFICIAL_OWNER.equals(loginId);
         }
     }
 
