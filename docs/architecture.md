@@ -7,7 +7,7 @@
 eumjal/
 ├─ .project .classpath .settings/    이클립스 설정 (Dynamic Web 6.0, Java 17, Maven)
 ├─ pom.xml                           Java 라이브러리
-├─ db/                               schema.sql, seed.sql, seed-sets.sql(기본 세트), seed-demo.sql(제출용 덤프에만 넣는 체험 계정), build_erd.py
+├─ db/                               schema.sql, seed.sql, seed-sets.sql·seed-sets-more.sql(기본 세트), seed-demo.sql(제출용 덤프에만 넣는 체험 계정), build_erd.py
 ├─ docs/                             디자인 문서, ERD, 화면 캡처
 ├─ scripts/                          run-local.sh(Tomcat 11 로 띄우기), check-*.mjs(실제 서버 확인), make-submit.sh(제출 파일), default-sets.mjs(기본 세트 만들기), deploy/(운영 서버 설치)
 ├─ src/main/java/com/eumjal/
@@ -57,7 +57,7 @@ eumjal/
 
 1. File → Import → Maven → Existing Maven Projects에서 이 폴더를 고른다.
 2. `src/main/resources/eumjal.env.example`을 `eumjal.env`로 복사하고 MySQL 접속 정보를 적는다. 다른 곳에 둔 파일을 쓰려면 환경 변수 `EUMJAL_ENV`에 경로를 적는다.
-3. MySQL에서 `db/schema.sql`, `db/seed.sql`, `db/seed-sets.sql`을 차례로 실행한다.
+3. MySQL에서 `db/schema.sql`, `db/seed.sql`, `db/seed-sets.sql`, `db/seed-sets-more.sql`을 차례로 실행한다.
 4. 프로젝트를 우클릭해 Run As → Run on Server에서 Tomcat 11을 고른다.
 5. `http://localhost:8080/eumjal/`을 연다(포트는 이클립스의 Tomcat 설정을 따른다).
 

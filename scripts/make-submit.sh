@@ -20,13 +20,14 @@ docker run -d --name "$DB" --network none --tmpfs /var/lib/mysql -e MYSQL_ALLOW_
 sql() { docker exec -i "$DB" mysql -uroot --default-character-set=utf8mb4 "$@"; }
 # 처음에는 준비용 서버가 켜졌다 꺼지므로, 진짜 서버(3306)가 답할 때까지 기다린다
 for _ in $(seq 90); do docker exec "$DB" mysqladmin -uroot -h127.0.0.1 ping >/dev/null 2>&1 && break; sleep 1; done
-cat db/schema.sql db/seed.sql db/seed-sets.sql db/seed-demo.sql | sql
+# seed-demo.sql 은 세트와 곡 번호를 그대로 적어 두었으므로 seed-sets-more.sql 보다 먼저 넣는다
+cat db/schema.sql db/seed.sql db/seed-sets.sql db/seed-demo.sql db/seed-sets-more.sql | sql
 tables="$(sql -N -e "SELECT GROUP_CONCAT(table_name ORDER BY table_name) FROM information_schema.tables WHERE table_schema = 'eumjal'")"
 sums() { sql -N eumjal -e "CHECKSUM TABLE $tables"; }
 before="$(sums)"
 {
   echo "-- 20241476-김도훈-(2026-12-17)"
-  echo "-- 음잘알 DB 덤프(MySQL 8.0.19 이상). DB 만들기, 테이블 18개, 기본 세트 4개, 봇, 체험 계정(demo, demoadmin)이 들어 있다."
+  echo "-- 음잘알 DB 덤프(MySQL 8.0.19 이상). DB 만들기, 테이블 18개, 기본 세트 19개, 봇, 체험 계정(demo, demoadmin)이 들어 있다."
   echo "-- 다시 실행하면 eumjal DB 의 테이블을 지우고 처음 상태로 만든다."
   docker exec "$DB" mysqldump -uroot --databases eumjal --default-character-set=utf8mb4 --set-gtid-purged=OFF --no-tablespaces --skip-dump-date
 } > "$OUT/eumjal_dump.sql"
