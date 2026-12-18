@@ -74,7 +74,7 @@ eumjal/
 
 ## 배포
 
-`1sec.kdhoon.me`로 들어온 요청을 터널이 `172.17.0.1:8797`로 넘긴다. 이 주소는 서버 안에서만 열린다. 예전 주소 `music-quiz-battle.kdhoon.me`로 들어오면 운영용 Tomcat이 같은 경로의 새 주소로 301 넘긴다(`scripts/deploy/rewrite.config`). 앱은 주소 맨 앞(`/`)에 놓여서 방 링크가 `/r/{코드}`로 짧다.
+`1sec.kdhoon.me`로 들어온 요청을 터널이 `172.17.0.1:8797`로 넘긴다. 이 주소는 서버 안에서만 열린다. 예전 주소 `music-quiz-battle.kdhoon.me`로 들어오면 운영용 Tomcat이 같은 경로의 새 주소로 301 넘긴다(`scripts/deploy/rewrite.config`). 손님의 실제 주소(횟수 제한에 쓴다)와 https 여부는 터널 컨테이너 `cloudflared-kdhoon-me`가 보낸 헤더만 믿는다. 설치할 때 그 컨테이너 주소를 읽어 `scripts/deploy/ROOT.xml`에 넣으므로, 터널 컨테이너를 다시 만들어 주소가 바뀌면 설치를 다시 한다. 이클립스나 로컬 실행에서는 앱의 `META-INF/context.xml`이 쓰인다. 앱은 주소 맨 앞(`/`)에 놓여서 방 링크가 `/r/{코드}`로 짧다.
 
 ```
 EUMJAL_ENV=<DB 접속 파일 경로> scripts/deploy/install.sh   설치하거나 새 버전으로 바꾸기

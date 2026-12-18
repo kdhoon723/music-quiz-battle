@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 20241476-김도훈-(2026-12-18) -->
+<!-- 운영에서 앱의 META-INF/context.xml 대신 쓴다. 손님 주소와 https 여부는 터널 컨테이너(TUNNEL_IP)가 보낸 헤더만 믿는다. -->
+<Context>
+    <Valve className="org.apache.catalina.valves.RemoteIpValve" remoteIpHeader="X-Forwarded-For" protocolHeader="X-Forwarded-Proto"
+           internalProxies="TUNNEL_IP" trustedProxies="" />
+    <CookieProcessor sameSiteCookies="lax" />
+</Context>

@@ -11,6 +11,9 @@ HOME_DIR="${CATALINA_HOME:-$HOME/.local/opt/tomcat11}"
 BASE="$PWD/.prod/tomcat"
 JAVA="${JAVA_HOME:-/usr/lib/jvm/java-21-openjdk-amd64}"
 UNIT="$HOME/.config/systemd/user/eumjal.service"
+TUNNEL="${EUMJAL_TUNNEL:-cloudflared-kdhoon-me}"
+TUNNEL_IP=$(docker inspect -f '{{(index .NetworkSettings.Networks "kdhoon-public").IPAddress}}' "$TUNNEL" 2>/dev/null || true)
+[ -n "$TUNNEL_IP" ] || { echo "터널 컨테이너 $TUNNEL 의 주소를 찾지 못했습니다" >&2; exit 1; }
 ADDRESS=http://172.17.0.1:8797
 
 "${MVN:-$HOME/.local/opt/maven/bin/mvn}" -q package
@@ -20,6 +23,7 @@ chmod 700 .prod
 cp "$HOME_DIR"/conf/{web.xml,catalina.properties,context.xml} scripts/deploy/logging.properties "$BASE/conf/"
 mkdir -p "$BASE/conf/Catalina/localhost"
 cp scripts/deploy/rewrite.config "$BASE/conf/Catalina/localhost/"
+sed "s/TUNNEL_IP/${TUNNEL_IP//./\\\\.}/" scripts/deploy/ROOT.xml > "$BASE/conf/Catalina/localhost/ROOT.xml"
 (umask 077; sed "s/SHUTDOWN_WORD/$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')/" scripts/deploy/server.xml > "$BASE/conf/server.xml")
 sed -e "s|@CATALINA_HOME@|$HOME_DIR|g" -e "s|@CATALINA_BASE@|$BASE|g" -e "s|@JAVA_HOME@|$JAVA|g" \
     -e "s|@EUMJAL_ENV@|$EUMJAL_ENV|g" scripts/deploy/eumjal.service > "$UNIT"
