@@ -2,7 +2,7 @@
 import react from "@vitejs/plugin-react";
 import { defineConfig, type ProxyOptions } from "vite";
 
-const LIVE = "https://music-quiz-battle.kdhoon.me";
+const LIVE = "https://1sec.kdhoon.me";
 // 배포한 서버에는 주소 앞에 /eumjal 이 없다
 const live: ProxyOptions = { target: LIVE, changeOrigin: true, ws: true, rewrite: (path) => path.replace(/^\/eumjal/, "") };
 

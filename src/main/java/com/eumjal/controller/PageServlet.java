@@ -53,8 +53,15 @@ public class PageServlet extends HttpServlet {
                 log("세트 미리보기를 만들지 못함", e);
             }
         }
+        request.setAttribute("ogUrl", publicUrl(request));
         response.setHeader("Cache-Control", "no-cache");
         request.setAttribute("version", getServletContext().getResource("/app/app.js").openConnection().getLastModified());
         request.getRequestDispatcher("/WEB-INF/views/app.jsp").forward(request, response);
+    }
+
+    /** 밖에서 보이는 이 페이지 주소. 운영에서는 터널이 https 를 풀어 http 로 넘기므로 터널이 알려 준 값을 쓴다. */
+    private static String publicUrl(HttpServletRequest request) {
+        String url = request.getRequestURL().toString();
+        return "https".equalsIgnoreCase(request.getHeader("X-Forwarded-Proto")) ? url.replaceFirst("^http:", "https:") : url;
     }
 }

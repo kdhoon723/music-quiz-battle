@@ -11,6 +11,7 @@
 <meta name="theme-color" content="#fffdf6">
 <meta name="app-root" content="<c:out value="${root}" />">
 <meta property="og:site_name" content="음잘알">
+<meta property="og:url" content="<c:out value="${ogUrl}" />">
 <meta property="og:title" content="<c:out value="${empty ogTitle ? '음잘알' : ogTitle}" />">
 <meta property="og:description" content="<c:out value="${empty ogDescription ? '1초 듣고 노래 제목 맞히기' : ogDescription}" />">
 <c:if test="${not empty ogImage}"><meta property="og:image" content="<c:out value="${ogImage}" />"></c:if>

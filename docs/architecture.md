@@ -74,7 +74,7 @@ eumjal/
 
 ## 배포
 
-`music-quiz-battle.kdhoon.me`로 들어온 요청을 터널이 `172.17.0.1:8797`로 넘긴다. 이 주소는 서버 안에서만 열린다. 앱은 주소 맨 앞(`/`)에 놓여서 방 링크가 `/r/{코드}`로 짧다.
+`1sec.kdhoon.me`로 들어온 요청을 터널이 `172.17.0.1:8797`로 넘긴다. 이 주소는 서버 안에서만 열린다. 예전 주소 `music-quiz-battle.kdhoon.me`로 들어오면 운영용 Tomcat이 같은 경로의 새 주소로 301 넘긴다(`scripts/deploy/rewrite.config`). 앱은 주소 맨 앞(`/`)에 놓여서 방 링크가 `/r/{코드}`로 짧다.
 
 ```
 EUMJAL_ENV=<DB 접속 파일 경로> scripts/deploy/install.sh   설치하거나 새 버전으로 바꾸기

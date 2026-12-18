@@ -11,6 +11,8 @@
       <Host name="localhost" appBase="webapps" unpackWARs="true" autoDeploy="false">
         <!-- 오류 화면에 Tomcat 버전과 자바 오류 내용을 보여 주지 않는다 -->
         <Valve className="org.apache.catalina.valves.ErrorReportValve" showReport="false" showServerInfo="false" />
+        <!-- 예전 주소로 들어오면 같은 경로의 새 주소로 넘긴다. 규칙은 conf/Catalina/localhost/rewrite.config -->
+        <Valve className="org.apache.catalina.valves.rewrite.RewriteValve" />
       </Host>
     </Engine>
   </Service>

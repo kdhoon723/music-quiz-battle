@@ -18,6 +18,8 @@ ADDRESS=http://172.17.0.1:8797
 mkdir -p "$BASE"/{conf,temp,webapps,work,logs} "$(dirname "$UNIT")"
 chmod 700 .prod
 cp "$HOME_DIR"/conf/{web.xml,catalina.properties,context.xml} scripts/deploy/logging.properties "$BASE/conf/"
+mkdir -p "$BASE/conf/Catalina/localhost"
+cp scripts/deploy/rewrite.config "$BASE/conf/Catalina/localhost/"
 (umask 077; sed "s/SHUTDOWN_WORD/$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')/" scripts/deploy/server.xml > "$BASE/conf/server.xml")
 sed -e "s|@CATALINA_HOME@|$HOME_DIR|g" -e "s|@CATALINA_BASE@|$BASE|g" -e "s|@JAVA_HOME@|$JAVA|g" \
     -e "s|@EUMJAL_ENV@|$EUMJAL_ENV|g" scripts/deploy/eumjal.service > "$UNIT"
