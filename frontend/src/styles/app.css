@@ -1,5 +1,6 @@
 /* 20241476-김도훈-(2026-12-17) */
-/* 시안을 실제 화면으로 만들 때 필요한 것. 휴대폰 세로를 먼저 맞추고, 넓은 화면에서는 가운데 480px 로 보여 준다. */
+/* 시안을 실제 화면으로 만들 때 필요한 것. 휴대폰 세로를 먼저 맞추고, 넓은 화면에서는 가운데 480px 로 보여 준다.
+   목록 화면(.scr.roomy)만 PC 에서 폭을 넓히고, 대기실과 라운드는 손에 쥐고 하니 폰 폭 그대로 둔다. */
 html{-webkit-text-size-adjust:100%}
 body{font-family:"Pretendard Variable",Pretendard,sans-serif;color:var(--ink);background:#ebe6d9;word-break:keep-all;overflow-wrap:break-word}
 button,input{font:inherit;color:inherit}
@@ -259,6 +260,31 @@ button.gave{margin:0 auto 4px;min-height:44px;padding:0 12px}
 .tabs.spaced{margin:18px 0 4px}
 .mysets{padding-top:10px}
 .sheet form+.btn{margin-top:12px}
+
+/* 첫 화면 세트는 밑으로 내려가는 격자. 폰은 2열 3줄, PC 는 4열·5열 2줄 */
+.homesets{margin-bottom:16px}
+.homesets .sc:nth-child(n+7){display:none}
+.mkroom{margin-top:4px}
+@media (min-width:900px){
+  .scr.roomy{max-width:1040px;padding:24px 40px 40px}
+  .scr.roomy .sgrid{grid-template-columns:repeat(4,1fr);gap:20px 18px}
+  .homesets .sc:nth-child(n+7){display:flex}
+  .homesets .sc:nth-child(n+9){display:none}
+  .hometop{display:grid;grid-template-columns:1fr 1.3fr;gap:40px;align-items:center;margin:20px 0 12px}
+  .hometop .hero{font-size:60px;margin:0}
+  .mkroom{align-self:center;width:320px}
+  .scr.roomy .push,.scr.roomy .row2.end,.scr.roomy a.mk{margin-top:28px}
+  .scr.roomy .row2.end,.scr.roomy .push .row2{width:100%;max-width:520px;margin-inline:auto}
+  .scr.roomy .played{grid-template-columns:repeat(8,1fr)}
+  .scr.roomy .hlist{display:grid;grid-template-columns:1fr 1fr;column-gap:28px}
+  .scr.roomy .setbig .mos{width:160px;height:160px}
+  .scr.roomy .setbig h1{font-size:36px}
+}
+@media (min-width:1600px){
+  .scr.roomy{max-width:1240px}
+  .scr.roomy .sgrid{grid-template-columns:repeat(5,1fr)}
+  .homesets .sc:nth-child(n+9){display:flex}
+}
 
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}

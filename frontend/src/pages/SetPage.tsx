@@ -28,7 +28,7 @@ export function SetPage() {
 
   if (!set) {
     return (
-      <main className="scr">
+      <main className="scr roomy">
         <TopBar title="세트" onBack={() => navigate("/sets")} />
         {error && <div className="middle"><Avatar code="mallang" size="xl" /><h1 className="ttl">{error.status === 404 ? "없는 세트예요" : error.message}</h1><Link to="/sets" className="btn ghost wide">다른 세트 보기</Link></div>}
       </main>
@@ -62,7 +62,7 @@ export function SetPage() {
   // 아직 아무도 안 해 본 세트는 모두 보통이라 보여 줄 것이 없다
   const known = set.difficulty.EASY + set.difficulty.HARD > 0;
   return (
-    <main className="scr">
+    <main className="scr roomy">
       <TopBar title="" onBack={() => navigate(-1)}>
         <button type="button" className="share" onClick={() => share(`${card.title} · ${card.songCount}곡, 1초 듣고 맞혀 봐`, `/sets/${code}`)}>{copied ? "복사했어요" : "링크 보내기"}</button>
       </TopBar>

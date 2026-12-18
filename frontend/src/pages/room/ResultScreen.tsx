@@ -17,7 +17,7 @@ export function ResultScreen({ room, onLeave }: { room: RoomControls; onLeave: (
   const text = `음잘알 ${mine ? `${mine.rank}등, ${songs.length}곡 중 ${mine.correctCount}곡 맞혔어!` : "한 판 했어!"} 너도 1초 듣고 맞혀 봐`;
 
   return (
-    <main className="scr">
+    <main className="scr roomy">
       <div className="rthead">
         <h1 className="rt">최종 결과</h1>
         {champion && <span className="king">오늘의 음잘알<b>{champion.nickname}</b></span>}

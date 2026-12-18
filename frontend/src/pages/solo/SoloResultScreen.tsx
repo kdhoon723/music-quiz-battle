@@ -23,7 +23,7 @@ export function SoloResultScreen({ game, set, onAgain, busy, error }: { game: So
     onAgain();
   };
   return (
-    <main className="scr">
+    <main className="scr roomy">
       <TopBar title="혼자 연습 결과" onBack={() => navigate(`/sets/${set.code}`)} />
       <p className="ctr title">{game.setTitle} · {game.total}곡</p>
       <div className="score">{formatScore(game.score)}</div>

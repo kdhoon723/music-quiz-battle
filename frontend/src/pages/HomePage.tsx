@@ -43,13 +43,15 @@ export function HomePage() {
   };
 
   return (
-    <main className="scr">
+    <main className="scr roomy">
       <div className="brandrow sp">
         <Logo />
         {me && <Link to="/me" className="mine" aria-label="내 정보"><Avatar code={me.characterCode} size="s" />{me.nickname}</Link>}
         {me === null && <Link to="/login" className="pill">로그인</Link>}
       </div>
+      <div className="hometop">
       <h1 className="hero">1초 듣고<br />맞혀 봐</h1>
+      <div>
       <CodeForm label="친구가 준 방 코드" />
       <div className="two">
         <button type="button" className="door yellow" disabled={busy || sets.length === 0} onClick={playWithBots}>
@@ -63,17 +65,19 @@ export function HomePage() {
           <span className="d">내 속도로 한 곡씩</span>
         </Link>
       </div>
+      </div>
+      </div>
       {message && <p className="msgline err" role="alert">{message}</p>}
       <div className="sec"><b>지금 많이 하는 세트</b><Link to="/sets" className="link">모두 보기</Link></div>
-      <div className="hrow">
-        {sets.map((set, index) => (
+      <div className="sgrid homesets">
+        {sets.slice(0, 10).map((set, index) => (
           <Link key={set.code} to="/rooms/new" state={{ set }} className={`sc ${setColor(index)}`}>
             <Mosaic covers={set.covers} big />
             <b>{set.title}</b>
           </Link>
         ))}
       </div>
-      <Link to="/rooms/new" className="btn blue push">방 만들기</Link>
+      <Link to="/rooms/new" className="btn blue mkroom">방 만들기</Link>
     </main>
   );
 }

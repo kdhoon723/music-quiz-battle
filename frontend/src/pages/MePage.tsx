@@ -25,11 +25,11 @@ function Me() {
   useEffect(() => {
     getMyPage().then(setPage, (failure: ApiError) => setError(failure.message));
   }, []);
-  if (!page) return <main className="scr"><TopBar title="내 정보" onBack={() => navigate("/")} />{error && <p className="msgline err" role="alert">{error}</p>}</main>;
+  if (!page) return <main className="scr roomy"><TopBar title="내 정보" onBack={() => navigate("/")} />{error && <p className="msgline err" role="alert">{error}</p>}</main>;
   const { user, stats } = page;
   const solved = Object.values(stats.stages).reduce((sum, count) => sum + count, 0);
   return (
-    <main className="scr">
+    <main className="scr roomy">
       <TopBar title="내 정보" onBack={() => navigate("/")}>
         <button type="button" className="sm act" onClick={() => setOpened("settings")}>설정</button>
       </TopBar>
@@ -102,6 +102,7 @@ function Games() {
     <>
       {error && <p className="msgline err" role="alert">{error}</p>}
       {games?.length === 0 && <p className="empty">아직 끝까지 한 판이 없어요</p>}
+      <div className="hlist">
       {games?.map((game) => {
         const row = (
           <>
@@ -112,6 +113,7 @@ function Games() {
         );
         return game.setCode ? <Link key={game.endedAt} to={`/sets/${game.setCode}`} className="hist">{row}</Link> : <div key={game.endedAt} className="hist">{row}</div>;
       })}
+      </div>
       {more && <button type="button" className="btn ghost wide" onClick={() => setPage(page + 1)}>더 보기</button>}
     </>
   );
